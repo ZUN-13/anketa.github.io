@@ -1818,8 +1818,6 @@
       summaryBox.innerHTML = `
     <div class="summary-card"><div class="label">Ответов</div><div class="value">${responses.length}</div></div>
     <div class="summary-card"><div class="label">Вопросов</div><div class="value">${survey.questions.length}</div></div>
-    <div class="summary-card"><div class="label">Ботов</div><div class="value">${botsUsed}</div></div>
-    <div class="summary-card"><div class="label">Людей</div><div class="value">${humans}</div></div>
   `;
       if (!responses.length) { container.innerHTML = '<p class="muted">Нет ответов по этой анкете</p>'; return; }
       container.innerHTML = '';
