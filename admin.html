@@ -970,7 +970,7 @@
       });
     }
 
-    // ================= ДАННЫЕ =================
+    // ================= БАЗОВЫЕ УТИЛИТЫ =================
     const DEFAULT_AVATAR = `data:image/svg+xml;utf8,${encodeURIComponent(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" fill="#f1f3f4"/>
@@ -1758,30 +1758,274 @@
       });
     }
 
-    // ================= ВКЛАДКИ И СИНХРОНИЗАЦИЯ =================
-    function switchTab(tab) {
-      ['surveys', 'allSurveys', 'bots', 'responses', 'results'].forEach(t => {
-        const el = document.getElementById('tab-' + t);
-        if (!el) return;
-        el.style.display = t === tab ? '' : 'none';
-        el.classList.toggle('tab-hidden', t !== tab);
-      });
-      if (tab === 'results') renderResults();
-      if (tab === 'responses') renderResponsesEdit();
-      if (tab === 'bots') { renderBotList(); updateSelectedBotsUI(); }
-      if (tab === 'allSurveys') renderAllSurveys();
-      if (tab === 'surveys') renderSurveyList();
+    // ================= УМНЫЙ ИМПОРТ АНКЕТЫ ИЗ ТЕКСТА =================
+    const IMPORT_TITLE_RE = /^(?:анкета|опрос|тест|форма|вопросник)\s*[—–:-]\s*(.+)$/i;
+    const IMPORT_NUMBERED_RE = /^\s*(?:вопрос\s*)?(\d{1,3})\s*[).:\-—–]\s+(.+)$/i;
+    const IMPORT_BULLET_RE = /^\s*(?:[-–—*•·○●▪◦]|[a-zа-яё][).])\s+(.+)$/i;
+    const IMPORT_MULTI_RE = /(несколько|выбер\w*\s+(?:все|нужные|подходящие)|отметьте\s+все|множественный|один\s+или\s+более)/i;
+    const IMPORT_OWN_RE = /(свой\s+вариант|свободн\w+\s+ответ|другое|иное)/i;
+    const IMPORT_OWN_OPTION_RE = /^(?:другое|свой\s+вариант|иное|свой\s+ответ)/i;
+
+    function importLooksLikeQuestion(line) {
+      const l = String(line || '').trim();
+      if (!l) return false;
+      if (l.endsWith('?')) return true;
+      if (/^вопрос\s*\d*\s*[:.]\s*/i.test(l)) return true;
+      if (IMPORT_NUMBERED_RE.test(l)) return true;
+      return false;
     }
 
-    async function refreshAll() {
-      await renderSurveyList();
-      await renderAllSurveys();
-      await renderBotList();
-      await refreshSelects();
-      await updateStats();
-      if (!document.getElementById('tab-results').classList.contains('tab-hidden')) await renderResults();
+    function importSplitOptions(s) {
+      const seen = new Set();
+      return String(s || '')
+        .split(/\s*[;,|]\s*|\s*\/\s*/)
+        .map(p => p.replace(/^\s*(?:[-–—*•·○●▪◦]|[a-zа-яё][).])\s+/i, '').replace(/[\s.,;:]+$/, '').trim())
+        .filter(p => p && p.length <= 80)
+        .filter(p => {
+          const k = p.toLowerCase();
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        })
+        .slice(0, 20);
     }
 
+    function importExtractInline(cur) {
+      let m = cur.text.match(/(?:варианты(?:\s+ответов)?|ответы)\s*[—–:-]\s*(.+)$/i);
+      if (m) {
+        const opts = importSplitOptions(m[1]);
+        if (opts.length >= 2) {
+          cur.options.push(...opts);
+          cur.text = cur.text.slice(0, m.index).trim().replace(/[\s:—–-]+$/, '');
+          return;
+        }
+      }
+      m = cur.text.match(/\(([^()]{2,120})\)\s*$/);
+      if (m) {
+        const parts = importSplitOptions(m[1]);
+        if (parts.length >= 2) {
+          cur.options.push(...parts);
+          cur.text = cur.text.slice(0, m.index).trim().replace(/[\s:,]+$/, '');
+          return;
+        }
+      }
+      const ci = cur.text.lastIndexOf(':');
+      if (ci > 2) {
+        const tail = cur.text.slice(ci + 1);
+        if (/[/,;|]/.test(tail)) {
+          const parts = importSplitOptions(tail);
+          if (parts.length >= 2) {
+            cur.options.push(...parts);
+            cur.text = cur.text.slice(0, ci).trim();
+            return;
+          }
+        }
+      }
+      m = cur.text.match(/([\wа-яё]+(?:\s+[\wа-яё]+)?(?:\s*\/\s*[\wа-яё]+(?:\s+[\wа-яё]+)?)+)\s*$/i);
+      if (m) {
+        const parts = importSplitOptions(m[1]);
+        if (parts.length >= 2) {
+          cur.options.push(...parts);
+          cur.text = cur.text.slice(0, m.index).trim().replace(/[\s:]+$/, '');
+        }
+      }
+    }
+
+    function importParseLines(lines) {
+      const questions = [];
+      let cur = null;
+      const flush = () => {
+        if (!cur) return;
+        const c = cur;
+        cur = null;
+        const text = c.text.replace(/\s+/g, ' ').trim().replace(/[\s:]+$/, '');
+        if (!text) return;
+        const options = [];
+        const seen = new Set();
+        c.options.forEach(o => {
+          const clean = String(o || '').replace(/[\s.,;:]+$/, '').trim();
+          const k = clean.toLowerCase();
+          if (clean && clean.length <= 80 && !seen.has(k)) { seen.add(k); options.push(clean); }
+        });
+        const multi = c.multi || IMPORT_MULTI_RE.test(text);
+        let type = 'open';
+        if (options.length >= 2) {
+          type = (IMPORT_OWN_RE.test(text) || options.some(o => IMPORT_OWN_OPTION_RE.test(o))) ? 'semi' : 'closed';
+        } else {
+          const sm = text.match(/от\s*1\s*до\s*(\d{1,2})/i);
+          if (sm || /(?:оцените|поставьте\s+оценку|шкал[аеыу])/i.test(text)) {
+            const n = sm ? Math.min(10, Math.max(3, parseInt(sm[1], 10))) : 5;
+            const scale = Array.from({ length: n }, (_, i) => String(i + 1));
+            questions.push({ id: 'q_' + uid(), text, type: 'closed', multi: false, options: scale });
+            return;
+          }
+        }
+        questions.push({ id: 'q_' + uid(), text, type, multi, options });
+      };
+
+      for (const rawLine of lines) {
+        const line = String(rawLine || '').trim();
+        if (!line) continue;
+        const checkboxMulti = /^\[\s*[xхv]?\s*\]/i.test(line);
+        const text = line.replace(/^\[\s*[xхv]?\s*\]\s*/i, '').trim();
+        if (!text) continue;
+
+        const vm = text.match(/^(?:варианты(?:\s+ответов)?|ответы)\s*[—–:-]\s*(.+)$/i);
+        if (vm && cur) {
+          cur.options.push(...importSplitOptions(vm[1]));
+          continue;
+        }
+
+        const nm = text.match(IMPORT_NUMBERED_RE);
+        if (nm) {
+          const rest = nm[2].trim();
+          if (!cur && !rest.endsWith('?') && questions.length && rest.length <= 40) {
+            questions[questions.length - 1].options.push(rest);
+            continue;
+          }
+          flush();
+          cur = { text: rest, options: [], multi: checkboxMulti || IMPORT_MULTI_RE.test(rest) };
+          importExtractInline(cur);
+          continue;
+        }
+
+        const bm = text.match(IMPORT_BULLET_RE);
+        if (bm) {
+          const opt = bm[1].trim();
+          if (cur) cur.options.push(opt);
+          else if (questions.length) questions[questions.length - 1].options.push(opt);
+          continue;
+        }
+
+        const wm = text.match(/^вопрос\s*\d*\s*[:.]\s*(.+)$/i);
+        if (wm) {
+          flush();
+          cur = { text: wm[1].trim(), options: [], multi: checkboxMulti || IMPORT_MULTI_RE.test(wm[1]) };
+          importExtractInline(cur);
+          continue;
+        }
+
+        if (text.endsWith('?')) {
+          flush();
+          cur = { text: text.replace(/\?+\s*$/, '?'), options: [], multi: checkboxMulti || IMPORT_MULTI_RE.test(text) };
+          importExtractInline(cur);
+          continue;
+        }
+
+        if (cur) {
+          if (text.length <= 60) cur.options.push(text);
+          else if (cur.options.length === 0) cur.text += ' ' + text;
+        }
+      }
+      flush();
+      return questions;
+    }
+
+    function parseSurveySections(raw) {
+      const lines = String(raw || '').replace(/\r/g, '').split('\n').map(l => l.trim());
+      const sections = [];
+      let cur = { title: '', lines: [] };
+      const flushSection = () => {
+        if (cur.title || cur.lines.join('').trim()) sections.push(cur);
+      };
+      for (const line of lines) {
+        const tm = line.match(IMPORT_TITLE_RE);
+        if (tm) {
+          flushSection();
+          cur = { title: tm[1].trim(), lines: [] };
+          continue;
+        }
+        cur.lines.push(line);
+      }
+      flushSection();
+
+      return sections
+        .map(sec => {
+          let title = sec.title;
+          let body = sec.lines;
+          if (!title) {
+            const fi = body.findIndex(l => l);
+            if (fi > -1 && !importLooksLikeQuestion(body[fi]) && body[fi].length <= 80) {
+              title = body[fi].replace(/[\s:—–-]+$/, '');
+              body = body.slice(fi + 1);
+            }
+          }
+          return { title: title || 'Импортированная анкета', questions: importParseLines(body) };
+        })
+        .filter(s => s.questions.length);
+    }
+
+    let importParsed = null;
+
+    function importSurveyFromText() {
+      const old = document.getElementById('importTextModal');
+      if (old) old.remove();
+      const wrap = document.createElement('div');
+      wrap.id = 'importTextModal';
+      wrap.style.cssText = 'position:fixed;inset:0;background:rgba(32,33,36,0.5);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px;';
+      wrap.innerHTML = `
+    <div style="background:#fff;border-radius:8px;padding:20px;max-width:680px;width:100%;max-height:90vh;overflow-y:auto;">
+      <h3 style="margin:0 0 8px;font-size:16px;font-weight:500;">Импорт анкеты из текста</h3>
+      <p class="muted" style="margin:0 0 12px;">Вставьте текст анкеты — система сама определит название, вопросы, типы и варианты ответов.</p>
+      <textarea id="importTextArea" rows="10" style="width:100%;resize:vertical;font-family:inherit;font-size:14px;padding:10px;border:1px solid #dadce0;border-radius:4px;box-sizing:border-box" placeholder="Анкета: Отзыв о сервисе&#10;1. Ваш пол?&#10;- Мужской&#10;- Женский&#10;2. Что вам нравится больше всего? (скорость, дизайн, поддержка)&#10;3. Оцените удобство от 1 до 10&#10;4. Ваши пожелания?"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button onclick="runImportParse()">Разобрать текст</button>
+        <button class="secondary" onclick="closeImportModal()">Отмена</button>
+      </div>
+      <div id="importPreview"></div>
+      <div id="importActions" style="margin-top:12px;display:none;gap:8px;"></div>
+    </div>`;
+      document.body.appendChild(wrap);
+      wrap.addEventListener('click', e => { if (e.target === wrap) closeImportModal(); });
+      setTimeout(() => { const ta = document.getElementById('importTextArea'); if (ta) ta.focus(); }, 50);
+    }
+
+    function closeImportModal() {
+      const el = document.getElementById('importTextModal');
+      if (el) el.remove();
+      importParsed = null;
+    }
+
+    function runImportParse() {
+      const ta = document.getElementById('importTextArea');
+      const raw = ta ? ta.value : '';
+      if (!raw.trim()) { alert('Вставьте текст анкеты'); return; }
+      const parsed = parseSurveySections(raw);
+      if (!parsed.length) {
+        alert('Не удалось найти вопросы. Убедитесь, что вопросы заканчиваются знаком «?», начинаются с номера или слова «Вопрос».');
+        return;
+      }
+      importParsed = parsed;
+      const badge = t => `<span style="background:#e8f0fe;color:#1967d2;padding:2px 8px;border-radius:12px;font-size:11px;white-space:nowrap">${t}</span>`;
+      document.getElementById('importPreview').innerHTML = parsed.map((s, i) => {
+        const qHtml = s.questions.map((q, qi) => {
+          let type = q.type === 'open' ? 'текстовый' : (q.type === 'semi' ? 'варианты + свой' : 'варианты');
+          if (q.multi) type += ', несколько';
+          const opts = q.options.length
+            ? `<div class="muted" style="font-size:12px;margin:2px 0 0 22px">Варианты: ${escapeHtml(q.options.join(' · '))}</div>`
+            : '';
+          return `<div style="padding:8px 0;border-bottom:1px solid #f1f3f4"><strong>${qi + 1}.</strong> ${escapeHtml(q.text)} ${badge(type)}${opts}</div>`;
+        }).join('');
+        return `<div class="survey-builder" style="margin-top:12px"><div style="font-weight:500;margin-bottom:6px">${parsed.length > 1 ? (i + 1) + '. ' : ''}${escapeHtml(s.title)}</div>${qHtml}</div>`;
+      }).join('');
+      const acts = document.getElementById('importActions');
+      acts.innerHTML = `
+    <button onclick="confirmImport()">Создать ${parsed.length > 1 ? 'анкеты (' + parsed.length + ')' : 'анкету'}</button>
+    <button class="secondary" onclick="closeImportModal()">Отмена</button>`;
+      acts.style.display = 'flex';
+    }
+
+    function confirmImport() {
+      if (!importParsed || !importParsed.length) return;
+      const parsed = importParsed;
+      importParsed = null;
+      parsed.forEach(s => addSurveyBuilder({ title: s.title, questions: s.questions }));
+      closeImportModal();
+      switchTab('surveys');
+      refreshAll();
+    }
+
+    // ================= ИНИЦИАЛИЗАЦИЯ =================
     const burgerBtn = document.getElementById('burgerBtn');
     const burgerMenu = document.getElementById('burgerMenu');
     if (burgerBtn) burgerBtn.onclick = (e) => { e.stopPropagation(); burgerMenu.classList.toggle('open'); };
@@ -1795,15 +2039,8 @@
       };
     });
 
-    async function syncFromStorage() {
-      const data = await dbGet();
-      const json = JSON.stringify(data);
-      if (json === lastRefreshJson) return;
-      lastRefreshJson = json;
-      await refreshAll();
-    }
-
-    window.addEventListener('storage', () => syncFromStorage());
+    function syncFromStorage() { refreshAll(); }
+    window.addEventListener('storage', (e) => { if (e.key === DB_NAME) syncFromStorage(); });
     if (channel) channel.onmessage = (e) => { if (e.data && e.data.type === 'update') syncFromStorage(); };
 
     initDB().then(async () => {
