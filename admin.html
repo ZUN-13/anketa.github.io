@@ -465,9 +465,12 @@
 </div>
 
 <script>
-const DATA_KEY = 'survey_app_v7';
-const CHANNEL_NAME = 'survey_updates_v7';
-const SESSION_KEY = 'survey_current_user_v7';
+// ================= КОНФИГУРАЦИЯ =================
+const DATA_KEY = 'survey_app_v8_meta';
+const LEGACY_DATA_KEY = 'survey_app_v7';
+const AVATAR_DB_NAME = 'survey_app_avatars_v8';
+const CHANNEL_NAME = 'survey_updates_v8';
+const SESSION_KEY = 'survey_current_user_v8';
 
 const DEFAULT_AVATAR = `data:image/svg+xml;utf8,${encodeURIComponent(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
@@ -535,6 +538,107 @@ let pendingBotAvatar = '';
 let channel = null;
 try { channel = new BroadcastChannel(CHANNEL_NAME); } catch (e) { channel = null; }
 
+// ================= INDEXEDDB ДЛЯ АВАТАРОВ =================
+let dbPromise = null;
+let idbAvailable = false;
+try {
+  if (typeof indexedDB !== 'undefined') {
+    dbPromise = new Promise((resolve, reject) => {
+      const request = indexedDB.open(AVATAR_DB_NAME, 1);
+      request.onupgradeneeded = (e) => {
+        const db = e.target.result;
+        if (!db.objectStoreNames.contains('avatars')) {
+          db.createObjectStore('avatars', { keyPath: 'id' });
+        }
+      };
+      request.onsuccess = (e) => resolve(e.target.result);
+      request.onerror = (e) => reject(e.target.error);
+    });
+    dbPromise.then(() => { idbAvailable = true; }).catch(() => { idbAvailable = false; });
+  }
+} catch (e) { dbPromise = null; }
+
+const avatarCache = new Map();
+
+async function saveAvatarToDB(id, dataUrl) {
+  if (!dbPromise) return false;
+  try {
+    const db = await dbPromise;
+    await new Promise((resolve, reject) => {
+      const tx = db.transaction('avatars', 'readwrite');
+      tx.objectStore('avatars').put({ id, data: dataUrl });
+      tx.oncomplete = resolve;
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+    avatarCache.set(id, dataUrl);
+    return true;
+  } catch (e) { return false; }
+}
+
+async function deleteAvatarFromDB(id) {
+  if (!dbPromise) return;
+  try {
+    const db = await dbPromise;
+    await new Promise((resolve) => {
+      const tx = db.transaction('avatars', 'readwrite');
+      tx.objectStore('avatars').delete(id);
+      tx.oncomplete = resolve;
+      tx.onerror = resolve;
+      tx.onabort = resolve;
+    });
+    avatarCache.delete(id);
+  } catch (e) {}
+}
+
+async function loadAvatarCache() {
+  if (!dbPromise) return;
+  try {
+    const db = await dbPromise;
+    await new Promise((resolve) => {
+      const tx = db.transaction('avatars', 'readonly');
+      const req = tx.objectStore('avatars').getAll();
+      req.onsuccess = () => {
+        (req.result || []).forEach(rec => { if (rec && rec.id) avatarCache.set(rec.id, rec.data); });
+        resolve();
+      };
+      req.onerror = resolve;
+    });
+    refreshAll();
+  } catch (e) {}
+}
+
+// ================= СЖАТИЕ ИЗОБРАЖЕНИЙ =================
+function compressImageFile(file, maxSide = 200, quality = 0.7) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = (e) => compressDataUrl(e.target.result, maxSide, quality).then(resolve).catch(reject);
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function compressDataUrl(dataUrl, maxSide = 200, quality = 0.7) {
+  return new Promise((resolve) => {
+    try {
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.max(1, Math.round(img.width * scale));
+          c.height = Math.max(1, Math.round(img.height * scale));
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          resolve(c.toDataURL('image/jpeg', quality));
+        } catch (e) { resolve(dataUrl); }
+      };
+      img.onerror = () => resolve(dataUrl);
+      img.src = dataUrl;
+    } catch (e) { resolve(dataUrl); }
+  });
+}
+
+// ================= БАЗОВЫЕ ФУНКЦИИ =================
 function uid() { return Math.random().toString(36).slice(2, 10); }
 
 function escapeHtml(s) {
@@ -543,7 +647,8 @@ function escapeHtml(s) {
 
 function loadData() {
   try {
-    const raw = localStorage.getItem(DATA_KEY);
+    let raw = localStorage.getItem(DATA_KEY);
+    if (!raw) raw = localStorage.getItem(LEGACY_DATA_KEY);
     if (raw) {
       const d = JSON.parse(raw);
       return {
@@ -558,12 +663,67 @@ function loadData() {
 }
 
 function saveData(d) {
+  let ok = false;
   try {
     localStorage.setItem(DATA_KEY, JSON.stringify(d));
-    if (channel) { try { channel.postMessage({ type: 'update', at: Date.now() }); } catch (e) {} }
-  } catch (e) {
-    alert('Не удалось сохранить данные — переполнено локальное хранилище. Удалите старые ответы или ботов с тяжёлыми фото. (' + e.message + ')');
+    ok = true;
+  } catch (e) { ok = false; }
+
+  if (!ok) {
+    // Хранилище переполнено: выносим тяжёлые аватары в IndexedDB и срезаем их из данных
+    try {
+      d.bots.forEach(b => {
+        if (b.avatar && b.avatar.startsWith('data:image') && b.avatar.length > 10000) {
+          saveAvatarToDB(b.id, b.avatar);
+          b.avatar = '';
+        }
+      });
+      d.responses.forEach(r => { if (r.avatar) delete r.avatar; });
+    } catch (e) {}
+    // Если всё ещё не влезает — постепенно удаляем самые старые ответы
+    while (!ok) {
+      try {
+        localStorage.setItem(DATA_KEY, JSON.stringify(d));
+        ok = true;
+      } catch (e2) {
+        if (d.responses.length > 20) {
+          d.responses.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+          d.responses.splice(0, Math.ceil(d.responses.length * 0.1));
+        } else break;
+      }
+    }
   }
+
+  if (ok) {
+    if (channel) { try { channel.postMessage({ type: 'update', at: Date.now() }); } catch (e) {} }
+  } else {
+    alert('Хранилище переполнено и данные не удалось сохранить полностью. Удалите часть старых ответов или анкет.');
+  }
+}
+
+function migrateLegacyToV8() {
+  try {
+    if (!localStorage.getItem(DATA_KEY) && localStorage.getItem(LEGACY_DATA_KEY)) {
+      saveData(loadData());
+    }
+  } catch (e) {}
+}
+
+async function migrateAvatars() {
+  const data = loadData();
+  let changed = false;
+  for (const b of data.bots) {
+    if (b.avatar && b.avatar.startsWith('data:image') && b.avatar.length > 2000) {
+      let av = b.avatar;
+      if (av.length > 150000) av = await compressDataUrl(av, 200, 0.7);
+      const saved = await saveAvatarToDB(b.id, av);
+      if (saved) b.avatar = '';
+      else b.avatar = av;
+      changed = true;
+    }
+  }
+  data.responses.forEach(r => { if (r.avatar) { delete r.avatar; changed = true; } });
+  if (changed) saveData(data);
 }
 
 function getCurrentUser() {
@@ -631,10 +791,13 @@ function generateAnswers(survey, bot) {
 }
 
 function botAvatar(data, botId) {
+  const cached = avatarCache.get(botId);
+  if (cached) return cached;
   const b = data.bots.find(x => x.id === botId);
   return (b && b.avatar) || DEFAULT_AVATAR;
 }
 
+// ================= СТАТИСТИКА =================
 function updateStats() {
   const data = loadData();
   const me = getCurrentUser();
@@ -648,6 +811,7 @@ function updateStats() {
   updateSelectedBotsUI();
 }
 
+// ================= КОНСТРУКТОР АНКЕТ =================
 function addSurveyBuilder(preset) {
   const builder = preset && preset.questions
     ? {
@@ -815,6 +979,7 @@ function saveAllSurveys() {
   else if (saved) alert('Сохранено анкет: ' + saved);
 }
 
+// ================= СПИСКИ АНКЕТ =================
 function renderSurveyList() {
   const box = document.getElementById('surveyList');
   if (!box) return;
@@ -845,8 +1010,6 @@ function renderAllSurveys() {
   box.innerHTML = '';
   data.surveys.forEach(s => {
     const isMine = s.ownerId === me.id;
-    const owner = data.users.find(u => u.id === s.ownerId);
-    const isBanned = owner && owner.banned;
     const div = document.createElement('div');
     div.className = 'list-item';
     div.innerHTML = `
@@ -868,53 +1031,41 @@ function deleteSurvey(id) {
   refreshAll();
 }
 
+// ================= БОТЫ =================
 function handleBotAvatar(e) {
   const file = e.target.files[0];
   if (!file) return;
-  if (file.size > 2 * 1024 * 1024) { alert('Макс 2 МБ'); return; }
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    const img = new Image();
-    img.onload = () => {
-      const size = 128;
-      const canvas = document.createElement('canvas');
-      canvas.width = size; canvas.height = size;
-      const ctx = canvas.getContext('2d');
-      const scale = Math.max(size / img.width, size / img.height);
-      const w = img.width * scale, h = img.height * scale;
-      ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
-      pendingBotAvatar = canvas.toDataURL('image/jpeg', 0.85);
-      const prev = document.getElementById('botAvatarPreview');
-      const ph = document.getElementById('botAvatarPlaceholder');
-      if (prev) { prev.src = pendingBotAvatar; prev.style.display = 'block'; }
-      if (ph) ph.style.display = 'none';
-    };
-    img.onerror = () => {
-      pendingBotAvatar = ev.target.result;
-      const prev = document.getElementById('botAvatarPreview');
-      if (prev) { prev.src = pendingBotAvatar; prev.style.display = 'block'; }
-      const ph = document.getElementById('botAvatarPlaceholder');
-      if (ph) ph.style.display = 'none';
-    };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
+  if (file.size > 5 * 1024 * 1024) { alert('Макс 5 МБ'); return; }
+  compressImageFile(file, 200, 0.7).then(du => {
+    pendingBotAvatar = du;
+    const prev = document.getElementById('botAvatarPreview');
+    const ph = document.getElementById('botAvatarPlaceholder');
+    if (prev) { prev.src = pendingBotAvatar; prev.style.display = 'block'; }
+    if (ph) ph.style.display = 'none';
+  }).catch(() => {
+    alert('Не удалось обработать изображение');
+  });
 }
 
-function createBot() {
+async function createBot() {
   const nameInput = document.getElementById('botName');
   let name = (nameInput.value || '').trim();
   if (!name) name = pick(FIRST_NAMES) + ' ' + pick(LAST_NAMES);
   const me = getCurrentUser();
   const data = loadData();
-  data.bots.push({
+  const bot = {
     id: uid(),
     name,
-    avatar: pendingBotAvatar || '',
+    avatar: '',
     ownerId: me.id,
     style: pick(BOT_STYLES),
     createdAt: Date.now()
-  });
+  };
+  if (pendingBotAvatar) {
+    const saved = await saveAvatarToDB(bot.id, pendingBotAvatar);
+    if (!saved) bot.avatar = pendingBotAvatar; // запасной вариант, если IndexedDB недоступен
+  }
+  data.bots.push(bot);
   saveData(data);
   nameInput.value = '';
   const img = document.getElementById('botAvatarPreview');
@@ -937,7 +1088,7 @@ function renderBotList() {
   box.innerHTML = '';
   mine.forEach(b => {
     const selected = state.selectedBotIds.has(b.id);
-    const src = b.avatar || DEFAULT_AVATAR;
+    const src = botAvatar(data, b.id);
     const div = document.createElement('div');
     div.className = 'bot-select-item' + (selected ? ' selected' : '');
     div.innerHTML = `
@@ -992,7 +1143,23 @@ function deleteBot(id) {
   data.responses = data.responses.filter(r => r.botId !== id);
   state.selectedBotIds.delete(id);
   saveData(data);
+  deleteAvatarFromDB(id);
   refreshAll();
+}
+
+function pushBotResponse(data, survey, bot) {
+  const owner = data.users.find(u => u.id === survey.ownerId);
+  if (owner && owner.banned) return false;
+  data.responses.push({
+    id: uid(),
+    surveyId: survey.id,
+    botId: bot.id,
+    botName: bot.name,
+    source: 'bot',
+    answers: generateAnswers(survey, bot),
+    createdAt: Date.now()
+  });
+  return true;
 }
 
 function runAllBotsMine() {
@@ -1001,24 +1168,15 @@ function runAllBotsMine() {
   const bots = data.bots.filter(b => b.ownerId === me.id);
   if (!bots.length) { alert('Сначала создайте ботов'); return; }
   if (!data.surveys.length) { alert('Нет анкет'); return; }
+  let added = 0;
   bots.forEach(bot => {
     data.surveys.forEach(survey => {
-      const owner = data.users.find(u => u.id === survey.ownerId);
-      if (owner && owner.banned) return;
-      data.responses.push({
-        id: uid(),
-        surveyId: survey.id,
-        botId: bot.id,
-        botName: bot.name,
-        source: 'bot',
-        answers: generateAnswers(survey, bot),
-        createdAt: Date.now()
-      });
+      if (pushBotResponse(data, survey, bot)) added++;
     });
   });
   saveData(data);
   refreshAll();
-  alert('Боты прошли все доступные анкеты!');
+  alert(added ? `Боты прошли анкеты! Добавлено ответов: ${added}` : 'Не удалось добавить ответы (нет доступных анкет)');
 }
 
 function sendSelectedBotsToSurvey() {
@@ -1030,22 +1188,13 @@ function sendSelectedBotsToSurvey() {
   if (!survey) { alert('Выберите анкету'); return; }
   const bots = data.bots.filter(b => b.ownerId === me.id && state.selectedBotIds.has(b.id));
   if (!bots.length) { alert('Боты не найдены'); return; }
-  bots.forEach(bot => {
-    data.responses.push({
-      id: uid(),
-      surveyId: survey.id,
-      botId: bot.id,
-      botName: bot.name,
-      source: 'bot',
-      answers: generateAnswers(survey, bot),
-      createdAt: Date.now()
-    });
-  });
+  bots.forEach(bot => pushBotResponse(data, survey, bot));
   saveData(data);
   refreshAll();
   alert(`Отправлено: ${bots.length} → «${survey.title}»`);
 }
 
+// ================= СЕЛЕКТЫ И ОТВЕТЫ =================
 function refreshSelects() {
   const data = loadData();
   const me = getCurrentUser();
@@ -1207,6 +1356,7 @@ function openEditResponse(responseId) {
   };
 }
 
+// ================= РЕЗУЛЬТАТЫ =================
 function smartColors(labels, values) {
   const palettes = [['#1a73e8','#4285f4','#669df6','#8ab4f8','#aecbfa'],['#34a853','#5bb974','#7bd389','#a8e6b3','#c6f0cd'],['#ea4335','#f28b82','#f6aea9','#fbc9c6','#fde3e1'],['#fbbc04','#fdd663','#fbe38a','#fcefb8','#fef7e0'],['#9334e6','#b06fe9','#c99bec','#ddbdf2','#eee1f8']];
   const max = Math.max(...values, 1);
@@ -1318,6 +1468,7 @@ function renderResults() {
   });
 }
 
+// ================= ВКЛАДКИ =================
 function switchTab(tab) {
   ['surveys', 'allSurveys', 'bots', 'responses', 'results'].forEach(t => {
     const el = document.getElementById('tab-' + t);
@@ -1340,7 +1491,7 @@ function refreshAll() {
   updateStats();
 }
 
-// ===== Умный импорт анкеты из текста =====
+// ================= УМНЫЙ ИМПОРТ АНКЕТЫ ИЗ ТЕКСТА =================
 const IMPORT_TITLE_RE = /^(?:анкета|опрос|тест|форма|вопросник)\s*[—–:-]\s*(.+)$/i;
 const IMPORT_NUMBERED_RE = /^\s*(?:вопрос\s*)?(\d{1,3})\s*[).:\-—–]\s+(.+)$/i;
 const IMPORT_BULLET_RE = /^\s*(?:[-–—*•·○●▪◦]|[a-zа-яё][).])\s+(.+)$/i;
@@ -1610,7 +1761,7 @@ function confirmImport() {
   refreshAll();
 }
 
-// ===== Инициализация =====
+// ================= ИНИЦИАЛИЗАЦИЯ =================
 const burgerBtn = document.getElementById('burgerBtn');
 const burgerMenu = document.getElementById('burgerMenu');
 if (burgerBtn) burgerBtn.onclick = (e) => { e.stopPropagation(); burgerMenu.classList.toggle('open'); };
@@ -1624,16 +1775,26 @@ document.querySelectorAll('.menu button').forEach(b => {
   };
 });
 
-function syncFromStorage() {
-  refreshAll();
-}
-
-window.addEventListener('storage', (e) => { if (e.key === DATA_KEY) syncFromStorage(); });
+function syncFromStorage() { refreshAll(); }
+window.addEventListener('storage', (e) => { if (e.key === DATA_KEY || e.key === LEGACY_DATA_KEY) syncFromStorage(); });
 if (channel) channel.onmessage = (e) => { if (e.data && e.data.type === 'update') syncFromStorage(); };
 
 getCurrentUser();
 addSurveyBuilder();
 refreshAll();
+
+// Миграция: перенос старых данных и аватаров в IndexedDB (автоматически при первом запуске)
+(async () => {
+  try {
+    migrateLegacyToV8();
+    await migrateAvatars();
+    await loadAvatarCache();
+    refreshAll();
+  } catch (e) {
+    console.error('Ошибка миграции', e);
+    refreshAll();
+  }
+})();
 </script>
 </body>
 </html>
