@@ -8,7 +8,7 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
-    font-family: 'Google Sans', Roboto, Arial, sans-serif;
+    font-family: Roboto, Arial, sans-serif;
     background: #f1f3f4;
     color: #202124;
     min-height: 100vh;
@@ -17,7 +17,7 @@
   header {
     background: #fff;
     border-bottom: 1px solid #dadce0;
-    padding: 12px 24px;
+    padding: 12px 20px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -26,8 +26,7 @@
     top: 0;
     z-index: 50;
   }
-  header h1 { margin: 0; font-size: 20px; color: #202124; font-weight: 400; display: flex; align-items: center; gap: 8px; }
-  header h1 .logo { color: #1a73e8; font-weight: 500; }
+  header h1 { margin: 0; font-size: 18px; font-weight: 500; color: #202124; }
   .container { max-width: 760px; margin: 0 auto; padding: 20px 16px; }
   .card {
     background: #fff;
@@ -36,8 +35,7 @@
     margin-bottom: 16px;
     border: 1px solid #dadce0;
   }
-  .card h2 { margin: 0 0 4px; font-size: 18px; font-weight: 400; color: #202124; }
-  .card .sub { color: #5f6368; font-size: 12px; margin-bottom: 16px; }
+  .card h2 { margin: 0 0 16px; font-size: 18px; font-weight: 500; color: #202124; }
   input, select, button, textarea {
     font-family: inherit;
     font-size: 14px;
@@ -60,16 +58,9 @@
     width: auto;
     padding: 10px 24px;
     border-radius: 4px;
-    transition: background 0.15s;
     margin-bottom: 0;
   }
   button:hover { background: #1557b0; }
-  button.secondary { background: #fff; color: #1a73e8; border: 1px solid #dadce0; }
-  button.secondary:hover { background: #f8f9fa; }
-  button.flat { background: transparent; color: #1a73e8; padding: 6px 12px; }
-  button.flat:hover { background: #e8f0fe; }
-  button.danger { background: #d93025; }
-  button.danger:hover { background: #b31412; }
   .question-block {
     border: 1px solid #dadce0;
     border-radius: 8px;
@@ -77,35 +68,21 @@
     margin-bottom: 12px;
     background: #fff;
   }
+  .question-block .q-title { font-weight: 500; margin-bottom: 10px; font-size: 15px; }
   .question-block label { display: flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 14px; cursor: pointer; }
   .question-block input[type="radio"],
   .question-block input[type="checkbox"] { width: 18px; height: 18px; accent-color: #1a73e8; margin: 0; flex-shrink: 0; }
   .muted { color: #5f6368; font-size: 12px; }
   .success { background: #e6f4ea; color: #137333; padding: 16px; border-radius: 8px; text-align: center; font-weight: 500; }
-  .error { background: #fce8e6; color: #c5221f; padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 12px; }
-  .survey-meta {
-    background: #f8f9fa;
-    border-radius: 8px;
-    padding: 12px 16px;
-    font-size: 13px;
-    color: #5f6368;
-    margin-bottom: 16px;
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
-    border: 1px solid #e8eaed;
-  }
-  .survey-meta .owner { color: #1a73e8; font-weight: 500; }
+  .empty { text-align: center; padding: 40px 16px; color: #5f6368; }
+  .empty h3 { margin: 0 0 4px; font-weight: 500; color: #202124; }
   .banner { background: #fef7e0; color: #b06000; border: 1px solid #fce8b2; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 12px; display: none; }
   .banner.show { display: block; }
-  .empty { text-align: center; padding: 40px 16px; color: #5f6368; }
-  .empty .icon { font-size: 48px; margin-bottom: 12px; opacity: 0.5; }
-  .empty h3 { margin: 0 0 4px; font-weight: 400; color: #202124; }
   @media (max-width: 600px) {
     header { padding: 10px 16px; }
-    header h1 { font-size: 17px; }
+    header h1 { font-size: 16px; }
     .container { padding: 12px; }
-    .card { padding: 16px; border-radius: 8px; }
+    .card { padding: 16px; }
     input, select, button { font-size: 16px; }
   }
 </style>
@@ -178,7 +155,7 @@ function getInitialSurveyId(surveys) {
 function signatureOf(surveys, users) {
   return JSON.stringify({
     s: surveys.map(s => ({ id: s.id, title: s.title, ownerId: s.ownerId, questions: s.questions.map(q => ({ id: q.id, text: q.text, type: q.type, multi: q.multi, options: q.options })) })),
-    u: users.map(u => ({ id: u.id, name: u.name, banned: !!u.banned }))
+    u: users.map(u => ({ id: u.id, banned: !!u.banned }))
   });
 }
 
@@ -218,7 +195,6 @@ function renderEmpty() {
   if (pickRow) pickRow.style.display = 'none';
   if (box) box.innerHTML = `
     <div class="empty">
-      <div class="icon">📋</div>
       <h3>Пока нет доступных анкет</h3>
       <p class="muted">Создайте анкету в админ-панели — она появится здесь автоматически.</p>
     </div>`;
@@ -251,11 +227,9 @@ function renderPublic(force) {
 
   if (visibleSurveys.length > 1) {
     pickRow.style.display = 'block';
-    pick.innerHTML = visibleSurveys.map(s => {
-      const owner = data.users.find(u => u.id === s.ownerId);
-      const ownerName = owner ? owner.name : (s.ownerName || '');
-      return `<option value="${s.id}" ${s.id === currentSurveyId ? 'selected' : ''}>${escapeHtml(s.title)}${ownerName ? ' — ' + escapeHtml(ownerName) : ''}</option>`;
-    }).join('');
+    pick.innerHTML = visibleSurveys.map(s =>
+      `<option value="${s.id}" ${s.id === currentSurveyId ? 'selected' : ''}>${escapeHtml(s.title)}</option>`
+    ).join('');
     pick.onchange = () => {
       currentSurveyId = pick.value;
       renderPublic(true);
@@ -273,16 +247,7 @@ function renderPublic(force) {
     return;
   }
 
-  const owner = data.users.find(u => u.id === survey.ownerId);
-  const ownerName = owner ? owner.name : (survey.ownerName || 'Неизвестный автор');
-
   box.innerHTML = `<h2>${escapeHtml(survey.title)}</h2>
-    <div class="survey-meta">
-      <span>Автор: <span class="owner">${escapeHtml(ownerName)}</span></span>
-      <span>Вопросов: ${survey.questions.length}</span>
-      <span>Ответов: ${data.responses.filter(r => r.surveyId === survey.id).length}</span>
-    </div>
-    <p class="sub">Заполните все вопросы и отправьте ответы.</p>
     <input type="text" id="respName" placeholder="Ваше имя (необязательно)">
     <div id="publicQuestions"></div>
     <button id="publicSubmit">Отправить</button>
@@ -292,7 +257,7 @@ function renderPublic(force) {
   survey.questions.forEach((q, idx) => {
     const block = document.createElement('div');
     block.className = 'question-block';
-    let inner = `<div style="font-weight:500;margin-bottom:8px">${idx + 1}. ${escapeHtml(q.text)}</div>`;
+    let inner = `<div class="q-title">${idx + 1}. ${escapeHtml(q.text)}</div>`;
     if (q.type === 'open') {
       inner += `<input type="text" data-qid="${q.id}" data-type="open" placeholder="Ваш ответ" style="margin-bottom:0">`;
     } else if (q.type === 'semi') {
@@ -406,7 +371,7 @@ function submitPublic(survey) {
   document.getElementById('publicQuestions').innerHTML = '';
   document.getElementById('publicSubmit').style.display = 'none';
   if (nameEl) nameEl.style.display = 'none';
-  msg.innerHTML = '<div class="success" style="margin-top:12px">✅ Спасибо! Ваши ответы сохранены.</div>';
+  msg.innerHTML = '<div class="success" style="margin-top:12px">Спасибо! Ваши ответы сохранены.</div>';
 }
 
 function syncFromStorage() {
@@ -424,9 +389,8 @@ function syncFromStorage() {
 try { channel = new BroadcastChannel(CHANNEL_NAME); } catch (e) { channel = null; }
 if (channel) channel.onmessage = (e) => { if (e.data && e.data.type === 'update') syncFromStorage(); };
 window.addEventListener('storage', (e) => { if (e.key === DATA_KEY) syncFromStorage(); });
-setInterval(syncFromStorage, 1200);
+setInterval(syncFromStorage, 1500);
 window.addEventListener('focus', syncFromStorage);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) syncFromStorage(); });
 
 renderPublic(true);
 </script>

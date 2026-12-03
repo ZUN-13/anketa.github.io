@@ -9,7 +9,7 @@
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   body {
     margin: 0;
-    font-family: 'Google Sans', Roboto, Arial, sans-serif;
+    font-family: Roboto, Arial, sans-serif;
     background: #f1f3f4;
     color: #202124;
     min-height: 100vh;
@@ -28,8 +28,7 @@
     z-index: 50;
     gap: 8px;
   }
-  header h1 { margin: 0; font-size: 17px; font-weight: 400; display: flex; align-items: center; gap: 8px; }
-  header h1 .logo { color: #1a73e8; font-weight: 500; }
+  header h1 { margin: 0; font-size: 17px; font-weight: 500; }
   .header-right { display: flex; align-items: center; gap: 8px; }
   .burger {
     background: transparent;
@@ -44,7 +43,6 @@
     justify-content: center;
     padding: 0;
     color: #5f6368;
-    transition: background 0.15s;
     margin: 0;
   }
   .burger:hover { background: #f1f3f4; }
@@ -74,10 +72,8 @@
     font-weight: 400;
     cursor: pointer;
     margin: 0;
-    transition: background 0.15s;
   }
   .menu button:hover { background: #f1f3f4; color: #202124; }
-  .menu .divider { height: 1px; background: #e8eaed; margin: 6px 0; }
   .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
   .card {
     background: #fff;
@@ -97,7 +93,6 @@
     outline: none;
     background: #fff;
     color: #202124;
-    transition: border-color 0.15s, box-shadow 0.15s;
   }
   input:focus, select:focus, textarea:focus { border-color: #1a73e8; box-shadow: 0 0 0 1px #1a73e8; }
   button {
@@ -108,18 +103,13 @@
     font-weight: 500;
     padding: 9px 20px;
     border-radius: 4px;
-    transition: background 0.15s, box-shadow 0.15s;
     font-size: 14px;
   }
-  button:hover { background: #1557b0; box-shadow: 0 1px 3px rgba(60,64,67,0.3); }
+  button:hover { background: #1557b0; }
   button.secondary { background: #fff; color: #1a73e8; border: 1px solid #dadce0; }
-  button.secondary:hover { background: #f8f9fa; box-shadow: none; }
+  button.secondary:hover { background: #f8f9fa; }
   button.danger { background: #fff; color: #d93025; border: 1px solid #dadce0; }
-  button.danger:hover { background: #fce8e6; box-shadow: none; }
-  button.success { background: #fff; color: #137333; border: 1px solid #dadce0; }
-  button.success:hover { background: #e6f4ea; box-shadow: none; }
-  button.flat { background: transparent; color: #1a73e8; padding: 6px 12px; }
-  button.flat:hover { background: #e8f0fe; box-shadow: none; }
+  button.danger:hover { background: #fce8e6; }
   button.sm { padding: 6px 12px; font-size: 12px; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
   .row input[type="text"] { flex: 1; min-width: 140px; margin: 0; }
@@ -145,26 +135,11 @@
     border-bottom: 1px solid #e8eaed;
     gap: 10px;
     flex-wrap: wrap;
-    transition: background 0.15s;
   }
-  .list-item:hover { background: #f8f9fa; }
   .list-item:last-child { border-bottom: none; }
   .list-item .info { flex: 1; min-width: 0; }
   .list-item .info strong { font-weight: 500; color: #202124; font-size: 14px; }
   .list-item .info .meta { color: #5f6368; font-size: 12px; margin-top: 2px; }
-  .chip {
-    display: inline-block;
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 12px;
-    background: #e8f0fe;
-    color: #1967d2;
-    font-weight: 500;
-    margin-left: 6px;
-  }
-  .chip.mine { background: #e6f4ea; color: #137333; }
-  .chip.other { background: #fef7e0; color: #b06000; }
-  .chip.banned { background: #fce8e6; color: #c5221f; }
   .avatar {
     width: 36px;
     height: 36px;
@@ -180,9 +155,6 @@
     font-size: 14px;
   }
   .avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .bot-row { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
-  .tab-hidden { display: none; }
-  .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
   .profile-preview {
     width: 48px;
     height: 48px;
@@ -208,7 +180,6 @@
     border: none;
     display: inline-block;
     font-weight: 500;
-    transition: background 0.15s;
   }
   .photo-btn:hover { background: #d2e3fc; }
   .results-toolbar {
@@ -294,7 +265,6 @@
     padding: 10px 12px;
     border-bottom: 1px solid #e8eaed;
     cursor: pointer;
-    transition: background 0.15s;
   }
   .bot-select-item:hover { background: #f8f9fa; }
   .bot-select-item:last-child { border-bottom: none; }
@@ -309,7 +279,6 @@
     justify-content: center;
     flex-shrink: 0;
     background: #fff;
-    transition: all 0.15s;
   }
   .bot-select-item.selected .bot-check { background: #1a73e8; border-color: #1a73e8; }
   .bot-select-item.selected .bot-check::after { content: '✓'; color: #fff; font-size: 13px; font-weight: 700; }
@@ -325,14 +294,12 @@
   .bot-send-bar .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
   .bot-toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
   .bot-toolbar .count-badge { background: #1a73e8; color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; }
-  .multi-survey-list { display: flex; flex-direction: column; gap: 8px; }
   .survey-builder {
     border: 1px solid #dadce0;
     border-radius: 8px;
     padding: 16px;
     margin-bottom: 12px;
     background: #fff;
-    position: relative;
   }
   .survey-builder-header {
     display: flex;
@@ -342,7 +309,6 @@
     flex-wrap: wrap;
   }
   .survey-builder-header input { flex: 1; min-width: 140px; margin: 0; font-weight: 500; }
-  .survey-builder-body { }
   .survey-builder-footer { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
   .answers-compact {
     display: grid;
@@ -354,9 +320,7 @@
     border: 1px solid #dadce0;
     border-radius: 8px;
     padding: 12px;
-    transition: box-shadow 0.15s;
   }
-  .answer-card:hover { box-shadow: 0 1px 3px rgba(60,64,67,0.2); }
   .answer-card-head {
     display: flex;
     gap: 10px;
@@ -372,6 +336,7 @@
   .answer-item .q { color: #5f6368; font-size: 11px; margin-bottom: 1px; }
   .answer-item .a { color: #202124; font-size: 12px; font-weight: 500; word-break: break-word; }
   .answer-card-actions { display: flex; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #f1f3f4; }
+  .tab-hidden { display: none; }
   @media (max-width: 640px) {
     .container { padding: 10px; }
     .card { padding: 14px; }
@@ -388,7 +353,7 @@
 </head>
 <body>
 <header>
-  <h1>Анкетирование</h1>
+  <h1>Админ-панель</h1>
   <div class="header-right">
     <button class="burger" id="burgerBtn" aria-label="Меню">☰</button>
   </div>
@@ -419,8 +384,7 @@
 
   <div id="tab-allSurveys" class="tab-hidden">
     <div class="card">
-      <h2>Все анкеты в системе <span class="badge" id="allSurveyCount">0</span></h2>
-      <p class="muted" style="margin-bottom:12px">Анкеты всех пользователей на этом устройстве.</p>
+      <h2>Все анкеты <span class="badge" id="allSurveyCount">0</span></h2>
       <div id="allSurveyList"></div>
     </div>
   </div>
@@ -438,7 +402,6 @@
           <input type="text" id="botName" placeholder="Имя бота">
           <button onclick="createBot()">Создать</button>
         </div>
-        <p class="muted">Боты генерируют уникальные ответы как живые люди — с разными формулировками и стилями.</p>
         <div class="row" style="margin-top:10px">
           <button class="secondary" onclick="runAllBotsMine()">Запустить моих ботов по всем анкетам</button>
         </div>
@@ -447,8 +410,8 @@
         <h2>Мои боты <span class="badge" id="botCount">0</span></h2>
         <div class="bot-toolbar">
           <span class="count-badge" id="selectedBotsCount">0 выбрано</span>
-          <button class="flat sm" onclick="selectAllBots()">Выбрать всех</button>
-          <button class="flat sm" onclick="clearBotSelection()">Снять</button>
+          <button class="secondary sm" onclick="selectAllBots()">Выбрать всех</button>
+          <button class="secondary sm" onclick="clearBotSelection()">Снять</button>
         </div>
         <div id="botList"></div>
         <div class="bot-send-bar" id="botSendBar" style="display:none">
@@ -567,6 +530,8 @@ const state = {
 };
 
 let pendingBotAvatar = '';
+let channel = null;
+try { channel = new BroadcastChannel(CHANNEL_NAME); } catch (e) { channel = null; }
 
 function uid() { return Math.random().toString(36).slice(2, 10); }
 
@@ -593,25 +558,14 @@ function loadData() {
 function saveData(d) {
   try {
     localStorage.setItem(DATA_KEY, JSON.stringify(d));
-    notifyChange();
+    if (channel) { try { channel.postMessage({ type: 'update', at: Date.now() }); } catch (e) {} }
   } catch (e) {}
-}
-
-let channel = null;
-try { channel = new BroadcastChannel(CHANNEL_NAME); } catch (e) { channel = null; }
-function notifyChange() {
-  if (channel) { try { channel.postMessage({ type: 'update', at: Date.now() }); } catch (e) {} }
 }
 
 function getCurrentUser() {
   const data = loadData();
   if (!data.users.length) {
-    const user = {
-      id: uid(),
-      name: 'Пользователь',
-      createdAt: Date.now(),
-      banned: false
-    };
+    const user = { id: uid(), name: 'Пользователь', createdAt: Date.now(), banned: false };
     data.users.push(user);
     try { localStorage.setItem(DATA_KEY, JSON.stringify(data)); } catch (e) {}
     return user;
@@ -686,11 +640,10 @@ function updateStats() {
 }
 
 function addSurveyBuilder(preset) {
-  const builderId = 'b_' + uid();
   const builder = {
-    id: builderId,
-    title: preset ? preset.title : '',
-    questions: preset ? preset.questions.map(q => ({ ...q })) : []
+    id: 'b_' + uid(),
+    title: '',
+    questions: []
   };
   if (!preset) {
     builder.questions.push(makeNewQuestion());
@@ -701,13 +654,7 @@ function addSurveyBuilder(preset) {
 }
 
 function makeNewQuestion() {
-  return {
-    id: 'q_' + uid(),
-    text: '',
-    type: 'closed',
-    multi: false,
-    options: ['', '']
-  };
+  return { id: 'q_' + uid(), text: '', type: 'closed', multi: false, options: ['', ''] };
 }
 
 function renderBuilders() {
@@ -868,7 +815,6 @@ function renderSurveyList() {
     div.innerHTML = `
       <div class="info">
         <strong>${escapeHtml(s.title)}</strong>
-        <div class="meta">Вопросов: ${s.questions.length} • Ответов: ${data.responses.filter(r => r.surveyId === s.id).length}</div>
       </div>
       <button class="danger sm" onclick="deleteSurvey('${s.id}')">Удалить</button>
     `;
@@ -886,15 +832,12 @@ function renderAllSurveys() {
   data.surveys.forEach(s => {
     const isMine = s.ownerId === me.id;
     const owner = data.users.find(u => u.id === s.ownerId);
-    const ownerName = owner ? owner.name : (s.ownerName || 'Неизвестный');
     const isBanned = owner && owner.banned;
     const div = document.createElement('div');
     div.className = 'list-item';
     div.innerHTML = `
       <div class="info">
         <strong>${escapeHtml(s.title)}</strong>
-        <span class="chip ${isMine ? 'mine' : 'other'}">${isMine ? 'моя' : escapeHtml(ownerName)}${isBanned ? ' (бан)' : ''}</span>
-        <div class="meta">Вопросов: ${s.questions.length} • Ответов: ${data.responses.filter(r => r.surveyId === s.id).length}</div>
       </div>
       ${isMine ? `<button class="danger sm" onclick="deleteSurvey('${s.id}')">Удалить</button>` : ''}
     `;
@@ -929,9 +872,7 @@ function handleBotAvatar(e) {
 function createBot() {
   const nameInput = document.getElementById('botName');
   let name = (nameInput.value || '').trim();
-  if (!name) {
-    name = pick(FIRST_NAMES) + ' ' + pick(LAST_NAMES);
-  }
+  if (!name) name = pick(FIRST_NAMES) + ' ' + pick(LAST_NAMES);
   const me = getCurrentUser();
   const data = loadData();
   data.bots.push({
@@ -1007,14 +948,8 @@ function updateSelectedBotsUI() {
   const sel = document.getElementById('botTargetSurvey');
   if (sel) {
     const data = loadData();
-    const me = getCurrentUser();
     const curVal = sel.value;
-    sel.innerHTML = data.surveys.map(s => {
-      const owner = data.users.find(u => u.id === s.ownerId);
-      const ownerName = owner ? owner.name : (s.ownerName || '');
-      const isMine = s.ownerId === me.id;
-      return `<option value="${s.id}">${escapeHtml(s.title)}${isMine ? ' — моя' : ' — ' + escapeHtml(ownerName)}</option>`;
-    }).join('');
+    sel.innerHTML = data.surveys.map(s => `<option value="${s.id}">${escapeHtml(s.title)}</option>`).join('');
     if (curVal && data.surveys.some(s => s.id === curVal)) sel.value = curVal;
   }
 }
@@ -1093,17 +1028,11 @@ function refreshSelects() {
   }
   if (resSel) {
     const curRes = resSel.value;
-    resSel.innerHTML = data.surveys.map(s => {
-      const owner = data.users.find(u => u.id === s.ownerId);
-      const ownerName = owner ? owner.name : (s.ownerName || '');
-      const isMine = s.ownerId === me.id;
-      return `<option value="${s.id}">${escapeHtml(s.title)}${isMine ? ' — моя' : ' — ' + escapeHtml(ownerName)}</option>`;
-    }).join('');
+    resSel.innerHTML = data.surveys.map(s => `<option value="${s.id}">${escapeHtml(s.title)}</option>`).join('');
     if (curRes && data.surveys.some(s => s.id === curRes)) resSel.value = curRes;
   }
   updateSelectedBotsUI();
   renderResponsesEdit();
-  renderResults();
 }
 
 function formatAnswer(a) {
@@ -1171,14 +1100,14 @@ function openEditResponse(responseId) {
   const container = document.createElement('div');
   container.style.cssText = 'position:fixed;inset:0;background:rgba(32,33,36,0.5);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px;';
   const modal = document.createElement('div');
-  modal.style.cssText = 'background:#fff;border-radius:8px;padding:20px;max-width:600px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 24px 38px rgba(60,64,67,0.3);';
-  let inner = `<h3 style="margin:0 0 16px;font-size:16px;font-weight:500;color:#202124">Редактирование ответа</h3>`;
+  modal.style.cssText = 'background:#fff;border-radius:8px;padding:20px;max-width:600px;width:100%;max-height:90vh;overflow-y:auto;';
+  let inner = `<h3 style="margin:0 0 16px;font-size:16px;font-weight:500;">Редактирование ответа</h3>`;
   survey.questions.forEach((q, idx) => {
-    inner += `<div class="question-block" data-editqid="${q.id}" data-type="${q.type}" data-multi="${q.multi ? 1 : 0}">`;
+    inner += `<div class="question-block">`;
     inner += `<div style="font-weight:500;margin-bottom:8px;font-size:13px">${idx + 1}. ${escapeHtml(q.text)}</div>`;
     const cur = r.answers[q.id];
     if (q.type === 'open') {
-      inner += `<input type="text" data-qid="${q.id}" data-etype="open" value="${escapeHtml(cur || '')}" style="margin:0">`;
+      inner += `<input type="text" data-qid="${q.id}" data-etype="open" value="${escapeHtml(cur || '')}" style="margin:0;width:100%;padding:9px 12px;border:1px solid #dadce0;border-radius:4px">`;
     } else if (q.type === 'semi') {
       const curArr = Array.isArray(cur) ? cur : (cur ? [cur] : []);
       if (q.multi) {
@@ -1191,7 +1120,7 @@ function openEditResponse(responseId) {
         });
       }
       const ownVal = curArr.find(v => !q.options.includes(v)) || '';
-      inner += `<input type="text" data-qid="${q.id}" data-etype="semi-own" value="${escapeHtml(ownVal)}" placeholder="Свой вариант" style="margin-top:8px;margin-bottom:0">`;
+      inner += `<input type="text" data-qid="${q.id}" data-etype="semi-own" value="${escapeHtml(ownVal)}" placeholder="Свой вариант" style="margin-top:8px;margin-bottom:0;width:100%;padding:9px 12px;border:1px solid #dadce0;border-radius:4px">`;
     } else {
       const curArr = Array.isArray(cur) ? cur : (cur ? [cur] : []);
       if (q.multi) {
@@ -1270,11 +1199,9 @@ function renderResults() {
   state.charts = [];
   if (!survey) { summaryBox.innerHTML = ''; container.innerHTML = '<p class="muted">Выберите анкету</p>'; return; }
   const responses = data.responses.filter(r => r.surveyId === sId);
-  const owner = data.users.find(u => u.id === survey.ownerId);
   summaryBox.innerHTML = `
     <div class="summary-card"><div class="label">Ответов</div><div class="value">${responses.length}</div></div>
     <div class="summary-card"><div class="label">Вопросов</div><div class="value">${survey.questions.length}</div></div>
-    <div class="summary-card"><div class="label">Автор</div><div class="value" style="font-size:15px;font-weight:500">${escapeHtml(owner ? owner.name : (survey.ownerName || '—'))}</div></div>
   `;
   if (!responses.length) { container.innerHTML = '<p class="muted">Нет ответов по этой анкете</p>'; return; }
   container.innerHTML = '';
@@ -1287,7 +1214,6 @@ function renderResults() {
       <div class="result-header">
         <div class="qnum">${idx + 1}</div>
         <h3>${escapeHtml(q.text)}</h3>
-        <span class="qbadge">${responses.length} отв.</span>
       </div>
       <div class="result-body">
         <div class="chart-wrap"><div class="chart-canvas-wrap"><canvas></canvas></div></div>
@@ -1334,8 +1260,8 @@ function renderResults() {
           maintainAspectRatio: false,
           indexAxis: chartType === 'horizontalBar' ? 'y' : 'x',
           plugins: {
-            legend: { display: isCircular, position: 'bottom', labels: { font: { size: 11, family: 'Roboto, Arial' }, boxWidth: 10, boxHeight: 10, usePointStyle: true } },
-            tooltip: { backgroundColor: 'rgba(32,33,36,0.9)', padding: 10, cornerRadius: 6, titleFont: { size: 12 }, bodyFont: { size: 12 } }
+            legend: { display: isCircular, position: 'bottom', labels: { font: { size: 11 }, boxWidth: 10, boxHeight: 10, usePointStyle: true } },
+            tooltip: { backgroundColor: 'rgba(32,33,36,0.9)', padding: 10, cornerRadius: 6 }
           },
           scales: isCircular ? {} : {
             y: { beginAtZero: true, ticks: { precision: 0, font: { size: 10 } }, grid: { color: '#e8eaed' } },
@@ -1403,8 +1329,6 @@ function syncFromStorage() {
 
 window.addEventListener('storage', (e) => { if (e.key === DATA_KEY) syncFromStorage(); });
 if (channel) channel.onmessage = (e) => { if (e.data && e.data.type === 'update') syncFromStorage(); };
-setInterval(syncFromStorage, 1500);
-window.addEventListener('focus', syncFromStorage);
 
 getCurrentUser();
 addSurveyBuilder();
