@@ -1,938 +1,566 @@
 <!DOCTYPE html>
 <html lang="ru">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Super Admin — Управление</title>
-    <script src="api.js"></script>
-    <style>
-        * {
-            box-sizing: border-box;
-            -webkit-tap-highlight-color: transparent;
-        }
-
-        :root {
-            --bg: #f7f8fa;
-            --panel: #ffffff;
-            --line: #e5e7eb;
-            --line-2: #d1d5db;
-            --text: #1f2937;
-            --text-dim: #6b7280;
-            --text-mute: #9ca3af;
-            --accent: #2563eb;
-            --accent-soft: #eff6ff;
-            --danger: #dc2626;
-            --danger-soft: #fef2f2;
-            --success: #16a34a;
-            --success-soft: #f0fdf4;
-            --warn: #d97706;
-            --warn-soft: #fffbeb;
-        }
-
-        body {
-            margin: 0;
-            font-family: -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            min-height: 100vh;
-            font-size: 13px;
-            line-height: 1.5;
-        }
-
-        .auth-wrap {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            background: var(--bg);
-        }
-
-        .auth-card {
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 12px;
-            padding: 28px 26px;
-            width: 100%;
-            max-width: 360px;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 4px 16px rgba(0, 0, 0, 0.04);
-        }
-
-        .auth-icon {
-            width: 44px;
-            height: 44px;
-            background: var(--accent-soft);
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 14px;
-            color: var(--accent);
-            font-size: 20px;
-        }
-
-        .auth-card h1 {
-            margin: 0 0 4px;
-            font-size: 18px;
-            font-weight: 600;
-            text-align: center;
-            color: var(--text);
-        }
-
-        .auth-card .sub {
-            text-align: center;
-            font-size: 12px;
-            color: var(--text-dim);
-            margin-bottom: 20px;
-        }
-
-        .auth-card label {
-            display: block;
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--text-dim);
-            margin-bottom: 5px;
-            margin-top: 12px;
-        }
-
-        .auth-card input {
-            width: 100%;
-            padding: 9px 12px;
-            background: var(--panel);
-            border: 1px solid var(--line-2);
-            border-radius: 8px;
-            color: var(--text);
-            font-size: 13px;
-            outline: none;
-            transition: border-color 0.15s, box-shadow 0.15s;
-        }
-
-        .auth-card input:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-        }
-
-        .auth-btn {
-            width: 100%;
-            padding: 10px;
-            margin-top: 16px;
-            background: var(--accent);
-            color: #fff;
-            border: none;
-            border-radius: 8px;
-            font-size: 13px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.15s;
-        }
-
-        .auth-btn:hover {
-            background: #1d4ed8;
-        }
-
-        .auth-error {
-            background: var(--danger-soft);
-            color: var(--danger);
-            border: 1px solid #fecaca;
-            padding: 8px 11px;
-            border-radius: 7px;
-            font-size: 12px;
-            margin-bottom: 12px;
-            display: none;
-        }
-
-        .auth-error.show {
-            display: block;
-        }
-
-        .auth-hint {
-            margin-top: 16px;
-            font-size: 11px;
-            color: var(--text-mute);
-            text-align: center;
-        }
-
-        .topbar {
-            background: var(--panel);
-            border-bottom: 1px solid var(--line);
-            padding: 0 20px;
-            height: 52px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            position: sticky;
-            top: 0;
-            z-index: 50;
-        }
-
-        .topbar-left {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .brand-icon {
-            width: 28px;
-            height: 28px;
-            background: var(--accent-soft);
-            border-radius: 7px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--accent);
-            font-size: 14px;
-        }
-
-        .brand-name {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text);
-        }
-
-        .brand-badge {
-            font-size: 10px;
-            font-weight: 600;
-            color: var(--accent);
-            background: var(--accent-soft);
-            padding: 2px 7px;
-            border-radius: 4px;
-            letter-spacing: 0.3px;
-        }
-
-        .topbar-right {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .live-badge {
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            font-size: 11px;
-            color: var(--success);
-            font-weight: 500;
-        }
-
-        .live-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--success);
-            animation: livePulse 2s infinite;
-        }
-
-        @keyframes livePulse {
-
-            0%,
-            100% {
-                opacity: 1;
-            }
-
-            50% {
-                opacity: 0.4;
-            }
-        }
-
-        .btn-logout {
-            background: transparent;
-            border: 1px solid var(--line-2);
-            color: var(--text-dim);
-            padding: 6px 12px;
-            border-radius: 7px;
-            font-size: 12px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.15s;
-        }
-
-        .btn-logout:hover {
-            border-color: var(--danger);
-            color: var(--danger);
-        }
-
-        .main {
-            max-width: 1320px;
-            margin: 0 auto;
-            padding: 16px;
-        }
-
-        .metric-row {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 10px;
-            margin-bottom: 16px;
-        }
-
-        .metric {
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 10px;
-            padding: 12px 14px;
-        }
-
-        .metric .lbl {
-            font-size: 11px;
-            color: var(--text-dim);
-            font-weight: 500;
-            margin-bottom: 4px;
-        }
-
-        .metric .val {
-            font-size: 20px;
-            font-weight: 600;
-            color: var(--text);
-            line-height: 1.1;
-        }
-
-        .metric.danger .val {
-            color: var(--danger);
-        }
-
-        .metric.success .val {
-            color: var(--success);
-        }
-
-        .panel {
-            background: var(--panel);
-            border: 1px solid var(--line);
-            border-radius: 10px;
-            margin-bottom: 14px;
-            overflow: hidden;
-        }
-
-        .panel-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 12px 16px;
-            border-bottom: 1px solid var(--line);
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-
-        .panel-title {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text);
-            display: flex;
-            align-items: center;
-            gap: 7px;
-        }
-
-        .panel-title-icon {
-            width: 22px;
-            height: 22px;
-            background: var(--accent-soft);
-            border-radius: 5px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--accent);
-            font-size: 11px;
-        }
-
-        .panel-body {
-            padding: 14px 16px;
-        }
-
-        .controls {
-            display: flex;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-bottom: 12px;
-        }
-
-        .controls input,
-        .controls select {
-            padding: 7px 10px;
-            background: var(--panel);
-            border: 1px solid var(--line-2);
-            border-radius: 7px;
-            color: var(--text);
-            font-size: 12px;
-            outline: none;
-            transition: border-color 0.15s;
-        }
-
-        .controls input:focus,
-        .controls select:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
-        }
-
-        .controls input {
-            flex: 1;
-            min-width: 180px;
-        }
-
-        .controls select {
-            min-width: 130px;
-        }
-
-        .btn {
-            padding: 7px 12px;
-            background: var(--panel);
-            border: 1px solid var(--line-2);
-            border-radius: 7px;
-            color: var(--text);
-            font-size: 12px;
-            font-weight: 500;
-            cursor: pointer;
-            transition: all 0.15s;
-            white-space: nowrap;
-        }
-
-        .btn:hover {
-            background: #f9fafb;
-            border-color: var(--line-2);
-        }
-
-        .btn.primary {
-            background: var(--accent);
-            border-color: var(--accent);
-            color: #fff;
-        }
-
-        .btn.primary:hover {
-            background: #1d4ed8;
-        }
-
-        .btn.danger {
-            border-color: #fecaca;
-            color: var(--danger);
-        }
-
-        .btn.danger:hover {
-            background: var(--danger-soft);
-        }
-
-        .btn.success {
-            border-color: #bbf7d0;
-            color: var(--success);
-        }
-
-        .btn.success:hover {
-            background: var(--success-soft);
-        }
-
-        .btn.warn {
-            border-color: #fde68a;
-            color: var(--warn);
-        }
-
-        .btn.warn:hover {
-            background: var(--warn-soft);
-        }
-
-        .btn.sm {
-            padding: 5px 10px;
-            font-size: 11px;
-        }
-
-        .user-row {
-            border: 1px solid var(--line);
-            border-radius: 9px;
-            padding: 12px 14px;
-            margin-bottom: 10px;
-            transition: border-color 0.15s;
-        }
-
-        .user-row:hover {
-            border-color: var(--line-2);
-        }
-
-        .user-row.banned {
-            border-color: #fecaca;
-            background: var(--danger-soft);
-        }
-
-        .user-top {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 10px;
-        }
-
-        .user-avatar {
-            width: 34px;
-            height: 34px;
-            border-radius: 50%;
-            background: #f3f4f6;
-            border: 1px solid var(--line);
-            overflow: hidden;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 13px;
-            color: var(--text-mute);
-            font-weight: 600;
-        }
-
-        .user-avatar img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .user-name {
-            font-size: 13px;
-            font-weight: 600;
-            color: var(--text);
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            flex-wrap: wrap;
-        }
-
-        .status-pill {
-            font-size: 10px;
-            font-weight: 600;
-            padding: 2px 7px;
-            border-radius: 4px;
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-        }
-
-        .status-pill.active {
-            background: var(--success-soft);
-            color: var(--success);
-        }
-
-        .status-pill.banned {
-            background: #fee2e2;
-            color: var(--danger);
-        }
-
-        .user-sub {
-            font-size: 11px;
-            color: var(--text-dim);
-        }
-
-        .data-table {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 6px;
-            margin-bottom: 10px;
-        }
-
-        .data-cell {
-            background: #f9fafb;
-            border-radius: 6px;
-            padding: 6px 10px;
-        }
-
-        .data-cell .k {
-            font-size: 10px;
-            font-weight: 500;
-            color: var(--text-mute);
-            text-transform: uppercase;
-            letter-spacing: 0.3px;
-            margin-bottom: 2px;
-        }
-
-        .data-cell .v {
-            font-size: 12px;
-            color: var(--text);
-            word-break: break-word;
-        }
-
-        .data-cell.full {
-            grid-column: 1 / -1;
-        }
-
-        .data-cell.accent .v {
-            color: var(--accent);
-            font-weight: 500;
-        }
-
-        .user-actions {
-            display: flex;
-            gap: 6px;
-            flex-wrap: wrap;
-            padding-top: 10px;
-            border-top: 1px solid var(--line);
-        }
-
-        .user-row.banned .user-actions {
-            border-top-color: #fecaca;
-        }
-
-        .device-row {
-            border: 1px solid var(--line);
-            border-radius: 9px;
-            padding: 12px 14px;
-            margin-bottom: 10px;
-        }
-
-        .device-top {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 8px;
-            flex-wrap: wrap;
-        }
-
-        .device-icon-box {
-            width: 32px;
-            height: 32px;
-            border-radius: 8px;
-            background: var(--accent-soft);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--accent);
-            font-size: 14px;
-            flex-shrink: 0;
-        }
-
-        .device-id-text {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text);
-            font-family: 'SF Mono', Consolas, monospace;
-        }
-
-        .device-meta {
-            font-size: 11px;
-            color: var(--text-dim);
-        }
-
-        .device-accounts {
-            display: flex;
-            gap: 5px;
-            flex-wrap: wrap;
-            margin-top: 8px;
-        }
-
-        .account-chip {
-            font-size: 11px;
-            padding: 3px 8px;
-            background: #f3f4f6;
-            border-radius: 5px;
-            color: var(--text-dim);
-            font-weight: 500;
-        }
-
-        .account-chip.banned {
-            background: #fee2e2;
-            color: var(--danger);
-        }
-
-        .top-list {
-            margin-top: 4px;
-        }
-
-        .top-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 10px;
-            padding: 9px 12px;
-            background: #f9fafb;
-            border-radius: 7px;
-            margin-bottom: 6px;
-        }
-
-        .top-item-title {
-            font-size: 12px;
-            font-weight: 500;
-            color: var(--text);
-        }
-
-        .top-item-sub {
-            font-size: 11px;
-            color: var(--text-mute);
-        }
-
-        .top-item-count {
-            font-size: 15px;
-            font-weight: 600;
-            color: var(--accent);
-        }
-
-        .empty {
-            text-align: center;
-            padding: 24px;
-            color: var(--text-mute);
-            font-size: 12px;
-        }
-
-        .modal-bg {
-            position: fixed;
-            inset: 0;
-            background: rgba(17, 24, 39, 0.4);
-            display: none;
-            align-items: center;
-            justify-content: center;
-            z-index: 1000;
-            padding: 16px;
-            backdrop-filter: blur(2px);
-        }
-
-        .modal-bg.show {
-            display: flex;
-        }
-
-        .modal-box {
-            background: var(--panel);
-            border-radius: 12px;
-            padding: 20px;
-            max-width: 420px;
-            width: 100%;
-            max-height: 90vh;
-            overflow-y: auto;
-            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
-        }
-
-        .modal-box h3 {
-            margin: 0 0 16px;
-            font-size: 15px;
-            font-weight: 600;
-            color: var(--text);
-        }
-
-        .modal-box label {
-            display: block;
-            font-size: 11px;
-            font-weight: 500;
-            color: var(--text-dim);
-            margin-bottom: 5px;
-            margin-top: 12px;
-        }
-
-        .modal-box input,
-        .modal-box textarea {
-            width: 100%;
-            padding: 9px 11px;
-            background: var(--panel);
-            border: 1px solid var(--line-2);
-            border-radius: 7px;
-            color: var(--text);
-            font-size: 12px;
-            outline: none;
-            transition: border-color 0.15s;
-            font-family: inherit;
-        }
-
-        .modal-box input:focus,
-        .modal-box textarea:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
-        }
-
-        .modal-actions {
-            display: flex;
-            gap: 8px;
-            margin-top: 18px;
-        }
-
-        .modal-actions button {
-            flex: 1;
-            padding: 9px;
-        }
-
-        @media (max-width: 640px) {
-            .main {
-                padding: 10px;
-            }
-
-            .topbar {
-                padding: 0 12px;
-                height: 48px;
-            }
-
-            .brand-name {
-                font-size: 12px;
-            }
-
-            .brand-badge {
-                display: none;
-            }
-
-            .metric-row {
-                grid-template-columns: 1fr 1fr;
-                gap: 8px;
-            }
-
-            .metric {
-                padding: 10px 12px;
-            }
-
-            .metric .val {
-                font-size: 17px;
-            }
-
-            .panel-body {
-                padding: 12px;
-            }
-
-            .data-table {
-                grid-template-columns: 1fr;
-            }
-
-            .controls input {
-                min-width: 0;
-            }
-
-            .live-badge {
-                display: none;
-            }
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Super Admin</title>
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    font-family: 'Google Sans', Roboto, Arial, sans-serif;
+    background: #f1f3f4;
+    color: #202124;
+    min-height: 100vh;
+    font-size: 14px;
+  }
+  .auth-wrap {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .auth-card {
+    background: #fff;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    padding: 32px 28px;
+    width: 100%;
+    max-width: 360px;
+    box-shadow: 0 1px 3px rgba(60,64,67,0.15);
+  }
+  .auth-icon {
+    width: 44px; height: 44px;
+    background: #e8f0fe;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+    color: #1a73e8;
+    font-size: 22px;
+  }
+  .auth-card h1 { margin: 0 0 4px; font-size: 20px; font-weight: 400; text-align: center; }
+  .auth-card .sub { text-align: center; font-size: 13px; color: #5f6368; margin-bottom: 20px; }
+  .auth-card label { display: block; font-size: 12px; font-weight: 500; color: #5f6368; margin-bottom: 5px; margin-top: 12px; }
+  .auth-card input {
+    width: 100%;
+    padding: 10px 12px;
+    background: #fff;
+    border: 1px solid #dadce0;
+    border-radius: 4px;
+    color: #202124;
+    font-size: 14px;
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .auth-card input:focus { border-color: #1a73e8; box-shadow: 0 0 0 1px #1a73e8; }
+  .auth-btn {
+    width: 100%;
+    padding: 10px;
+    margin-top: 18px;
+    background: #1a73e8;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-family: inherit;
+  }
+  .auth-btn:hover { background: #1557b0; }
+  .auth-error {
+    background: #fce8e6;
+    color: #c5221f;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .auth-error.show { display: block; }
+  .auth-hint { margin-top: 16px; font-size: 12px; color: #5f6368; text-align: center; }
+
+  .topbar {
+    background: #fff;
+    border-bottom: 1px solid #dadce0;
+    padding: 0 16px;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .topbar-left { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 32px; height: 32px;
+    background: #e8f0fe;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1a73e8;
+    font-size: 15px;
+  }
+  .brand-name { font-size: 15px; font-weight: 500; color: #202124; }
+  .brand-badge {
+    font-size: 11px;
+    font-weight: 500;
+    color: #1a73e8;
+    background: #e8f0fe;
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .live-badge {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12px;
+    color: #137333;
+    font-weight: 500;
+  }
+  .live-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: #34a853;
+    animation: livePulse 2s infinite;
+  }
+  @keyframes livePulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+  .btn-logout {
+    background: transparent;
+    border: 1px solid #dadce0;
+    color: #5f6368;
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+  }
+  .btn-logout:hover { border-color: #d93025; color: #d93025; background: #fce8e6; }
+
+  .main { max-width: 1280px; margin: 0 auto; padding: 16px; }
+
+  .metric-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .metric {
+    background: #fff;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+  .metric .lbl { font-size: 12px; color: #5f6368; font-weight: 500; margin-bottom: 4px; }
+  .metric .val { font-size: 22px; font-weight: 400; color: #202124; line-height: 1.1; }
+  .metric.danger .val { color: #d93025; }
+  .metric.success .val { color: #137333; }
+
+  .panel {
+    background: #fff;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .panel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 20px;
+    border-bottom: 1px solid #e8eaed;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .panel-title { font-size: 15px; font-weight: 500; color: #202124; display: flex; align-items: center; gap: 8px; }
+  .panel-title-icon {
+    width: 28px; height: 28px;
+    background: #e8f0fe;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1a73e8;
+    font-size: 13px;
+  }
+  .panel-body { padding: 16px 20px; }
+
+  .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+  .controls input,
+  .controls select {
+    padding: 9px 12px;
+    background: #fff;
+    border: 1px solid #dadce0;
+    border-radius: 4px;
+    color: #202124;
+    font-size: 13px;
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.15s;
+  }
+  .controls input:focus,
+  .controls select:focus { border-color: #1a73e8; box-shadow: 0 0 0 1px #1a73e8; }
+  .controls input { flex: 1; min-width: 180px; }
+  .controls select { min-width: 130px; }
+
+  .btn {
+    padding: 9px 16px;
+    background: #fff;
+    border: 1px solid #dadce0;
+    border-radius: 4px;
+    color: #1a73e8;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .btn:hover { background: #f8f9fa; }
+  .btn.primary { background: #1a73e8; border-color: #1a73e8; color: #fff; }
+  .btn.primary:hover { background: #1557b0; }
+  .btn.danger { color: #d93025; }
+  .btn.danger:hover { background: #fce8e6; }
+  .btn.success { color: #137333; }
+  .btn.success:hover { background: #e6f4ea; }
+  .btn.warn { color: #b06000; }
+  .btn.warn:hover { background: #fef7e0; }
+  .btn.sm { padding: 6px 12px; font-size: 12px; }
+
+  .user-row {
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 10px;
+    transition: box-shadow 0.15s;
+  }
+  .user-row:hover { box-shadow: 0 1px 3px rgba(60,64,67,0.15); }
+  .user-row.banned { background: #fef7f7; border-color: #f5c2c0; }
+  .user-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+  .user-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: #f1f3f4;
+    border: 1px solid #dadce0;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #5f6368;
+    font-weight: 500;
+  }
+  .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .user-name { font-size: 14px; font-weight: 500; color: #202124; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .status-pill {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 2px 9px;
+    border-radius: 12px;
+  }
+  .status-pill.active { background: #e6f4ea; color: #137333; }
+  .status-pill.banned { background: #fce8e6; color: #c5221f; }
+  .user-sub { font-size: 12px; color: #5f6368; margin-top: 2px; }
+
+  .data-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .data-cell {
+    background: #f8f9fa;
+    border-radius: 6px;
+    padding: 8px 12px;
+  }
+  .data-cell .k { font-size: 11px; font-weight: 500; color: #5f6368; margin-bottom: 2px; }
+  .data-cell .v { font-size: 12px; color: #202124; word-break: break-word; }
+  .data-cell.full { grid-column: 1 / -1; }
+  .data-cell.accent .v { color: #1a73e8; font-weight: 500; }
+
+  .user-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-top: 12px;
+    border-top: 1px solid #e8eaed;
+  }
+
+  .device-row {
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 10px;
+  }
+  .device-top { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .device-icon-box {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    background: #e8f0fe;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #1a73e8;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+  .device-id-text { font-size: 13px; font-weight: 500; color: #202124; font-family: 'Roboto Mono', monospace; }
+  .device-meta { font-size: 12px; color: #5f6368; }
+  .device-accounts { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+  .account-chip { font-size: 12px; padding: 3px 10px; background: #f1f3f4; border-radius: 12px; color: #5f6368; font-weight: 500; }
+  .account-chip.banned { background: #fce8e6; color: #c5221f; }
+
+  .top-list { margin-top: 4px; }
+  .top-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #f8f9fa;
+    border-radius: 6px;
+    margin-bottom: 6px;
+  }
+  .top-item-title { font-size: 13px; font-weight: 500; color: #202124; }
+  .top-item-sub { font-size: 11px; color: #5f6368; }
+  .top-item-count { font-size: 15px; font-weight: 500; color: #1a73e8; }
+
+  .empty { text-align: center; padding: 30px; color: #5f6368; font-size: 13px; }
+
+  .modal-bg {
+    position: fixed;
+    inset: 0;
+    background: rgba(32,33,36,0.5);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    padding: 16px;
+  }
+  .modal-bg.show { display: flex; }
+  .modal-box {
+    background: #fff;
+    border-radius: 8px;
+    padding: 24px;
+    max-width: 420px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 38px rgba(60,64,67,0.3);
+  }
+  .modal-box h3 { margin: 0 0 16px; font-size: 16px; font-weight: 500; color: #202124; }
+  .modal-box label { display: block; font-size: 12px; font-weight: 500; color: #5f6368; margin-bottom: 5px; margin-top: 12px; }
+  .modal-box input,
+  .modal-box textarea {
+    width: 100%;
+    padding: 9px 12px;
+    background: #fff;
+    border: 1px solid #dadce0;
+    border-radius: 4px;
+    color: #202124;
+    font-size: 13px;
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.15s;
+  }
+  .modal-box input:focus,
+  .modal-box textarea:focus { border-color: #1a73e8; box-shadow: 0 0 0 1px #1a73e8; }
+  .modal-actions { display: flex; gap: 8px; margin-top: 20px; justify-content: flex-end; }
+  .modal-actions button { padding: 9px 18px; }
+
+  @media (max-width: 640px) {
+    .main { padding: 10px; }
+    .topbar { padding: 0 12px; height: 52px; }
+    .brand-name { font-size: 14px; }
+    .brand-badge { display: none; }
+    .metric-row { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .metric { padding: 11px 13px; }
+    .metric .val { font-size: 18px; }
+    .panel-body { padding: 12px 14px; }
+    .data-grid { grid-template-columns: 1fr; }
+    .controls input { min-width: 0; }
+    .live-badge { display: none; }
+    .user-actions .btn { flex: 1; }
+  }
+</style>
 </head>
-
 <body>
 
-    <div id="authScreen" class="auth-wrap">
-        <div class="auth-card">
-            <div class="auth-icon">🛡</div>
-            <h1>Super Admin</h1>
-            <div class="sub">Панель управления пользователями</div>
-            <div id="authError" class="auth-error"></div>
-            <label>Логин</label>
-            <input type="text" id="saLogin" placeholder="root" autocomplete="off">
-            <label>Пароль</label>
-            <input type="password" id="saPassword" placeholder="••••••••" autocomplete="off">
-            <button class="auth-btn" onclick="saLogin()">Войти</button>
-            <div class="auth-hint">Демо: <b>root</b> / <b>root123</b></div>
+<div id="authScreen" class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-icon">🛡</div>
+    <h1>Super Admin</h1>
+    <div class="sub">Панель управления</div>
+    <div id="authError" class="auth-error"></div>
+    <label>Логин</label>
+    <input type="text" id="saLogin" placeholder="root" autocomplete="off">
+    <label>Пароль</label>
+    <input type="password" id="saPassword" placeholder="••••••••" autocomplete="off">
+    <button class="auth-btn" onclick="saLogin()">Войти</button>
+    <div class="auth-hint">Demo: <b>root</b> / <b>root123</b></div>
+  </div>
+</div>
+
+<div id="appScreen" style="display:none">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="brand-icon">🛡</div>
+      <div class="brand-name">Super Admin</div>
+      <span class="brand-badge">ROOT</span>
+    </div>
+    <div class="topbar-right">
+      <div class="live-badge"><span class="live-dot"></span>Online</div>
+      <button class="btn-logout" onclick="saLogout()">Выйти</button>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="metric-row" id="metricRow"></div>
+
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><div class="panel-title-icon">👥</div>Пользователи</div>
+        <button class="btn sm" onclick="refreshData()">↻ Обновить</button>
+      </div>
+      <div class="panel-body">
+        <div class="controls">
+          <input type="text" id="filterText" placeholder="Поиск по имени, UID, Device ID..." oninput="renderUsers()">
+          <select id="filterStatus" onchange="renderUsers()">
+            <option value="all">Все</option>
+            <option value="active">Активные</option>
+            <option value="banned">Забаненные</option>
+          </select>
+          <select id="filterSort" onchange="renderUsers()">
+            <option value="new">Сначала новые</option>
+            <option value="old">Сначала старые</option>
+            <option value="name">По имени</option>
+          </select>
         </div>
+        <div id="usersBox"></div>
+      </div>
     </div>
 
-    <div id="appScreen" style="display:none">
-        <div class="topbar">
-            <div class="topbar-left">
-                <div class="brand-icon">🛡</div>
-                <div class="brand-name">Super Admin</div>
-                <span class="brand-badge">ROOT</span>
-            </div>
-            <div class="topbar-right">
-                <div class="live-badge"><span class="live-dot"></span>Online</div>
-                <button class="btn-logout" onclick="saLogout()">Выйти</button>
-            </div>
-        </div>
-
-        <div class="main">
-            <div class="metric-row" id="metricRow"></div>
-
-            <div class="panel">
-                <div class="panel-header">
-                    <div class="panel-title">
-                        <div class="panel-title-icon">👥</div>Пользователи
-                    </div>
-                    <button class="btn sm" onclick="refreshData()">↻ Обновить</button>
-                </div>
-                <div class="panel-body">
-                    <div class="controls">
-                        <input type="text" id="filterText" placeholder="Поиск по имени, UID, Device ID..."
-                            oninput="renderUsers()">
-                        <select id="filterStatus" onchange="renderUsers()">
-                            <option value="all">Все</option>
-                            <option value="active">Активные</option>
-                            <option value="banned">Забаненные</option>
-                        </select>
-                        <select id="filterSort" onchange="renderUsers()">
-                            <option value="new">Сначала новые</option>
-                            <option value="old">Сначала старые</option>
-                            <option value="name">По имени</option>
-                        </select>
-                    </div>
-                    <div id="usersBox"></div>
-                </div>
-            </div>
-
-            <div class="panel">
-                <div class="panel-header">
-                    <div class="panel-title">
-                        <div class="panel-title-icon">📱</div>Устройства
-                    </div>
-                </div>
-                <div class="panel-body">
-                    <div id="devicesBox"></div>
-                </div>
-            </div>
-
-            <div class="panel">
-                <div class="panel-header">
-                    <div class="panel-title">
-                        <div class="panel-title-icon">📊</div>Сводка
-                    </div>
-                </div>
-                <div class="panel-body">
-                    <div id="summaryBox"></div>
-                </div>
-            </div>
-        </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><div class="panel-title-icon">📱</div>Устройства</div>
+      </div>
+      <div class="panel-body">
+        <div id="devicesBox"></div>
+      </div>
     </div>
 
-    <div id="editModal" class="modal-bg">
-        <div class="modal-box">
-            <h3>Редактирование пользователя</h3>
-            <label>Имя</label>
-            <input type="text" id="editName">
-            <label>Новый пароль (пусто — без изменений)</label>
-            <input type="text" id="editPassword" placeholder="••••••••">
-            <label>Аватар (URL или data:image)</label>
-            <textarea id="editAvatar" rows="3" placeholder="https://... или data:image/..."></textarea>
-            <div class="modal-actions">
-                <button class="btn" onclick="closeEditModal()">Отмена</button>
-                <button class="btn primary" onclick="saveUserEdit()">Сохранить</button>
-            </div>
-        </div>
+    <div class="panel">
+      <div class="panel-header">
+        <div class="panel-title"><div class="panel-title-icon">📊</div>Сводка</div>
+      </div>
+      <div class="panel-body">
+        <div id="summaryBox"></div>
+      </div>
     </div>
+  </div>
+</div>
 
-    <script>
-        const SA_SESSION = 'survey_superadmin_session_v6';
-        const DEFAULT_AVATAR = `data:image/svg+xml;utf8,${encodeURIComponent(`
+<div id="editModal" class="modal-bg">
+  <div class="modal-box">
+    <h3>Редактирование пользователя</h3>
+    <label>Имя</label>
+    <input type="text" id="editName">
+    <label>Аватар (URL или data:image)</label>
+    <textarea id="editAvatar" rows="3" placeholder="https://... или data:image/..."></textarea>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeEditModal()">Отмена</button>
+      <button class="btn primary" onclick="saveUserEdit()">Сохранить</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const DATA_KEY = 'survey_app_v7';
+const SA_SESSION = 'survey_superadmin_session_v7';
+const CHANNEL_NAME = 'survey_updates_v7';
+
+const DEFAULT_AVATAR = `data:image/svg+xml;utf8,${encodeURIComponent(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#f3f4f6"/>
-  <circle cx="32" cy="24" r="12" fill="#d1d5db"/>
-  <path d="M8 60c0-13 10-22 24-22s24 9 24 22z" fill="#d1d5db"/>
+  <rect width="64" height="64" fill="#f1f3f4"/>
+  <circle cx="32" cy="24" r="12" fill="#dadce0"/>
+  <path d="M8 60c0-13 10-22 24-22s24 9 24 22z" fill="#dadce0"/>
 </svg>
 `)}`;
 
-        let db = { users: [], surveys: [], bots: [], responses: [] };
-        let editingUserId = null;
+let db = { users: [], surveys: [], bots: [], responses: [] };
+let editingUserId = null;
+let channel = null;
+try { channel = new BroadcastChannel(CHANNEL_NAME); } catch (e) { channel = null; }
 
-        function escapeHtml(s) {
-            return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        }
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
 
-        async function refreshData() {
-            db = await SurveyAPI.fetchState();
-            renderMetrics();
-            renderUsers();
-            renderDevices();
-            renderSummary();
-        }
+function loadAll() {
+  try {
+    const raw = localStorage.getItem(DATA_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      db = {
+        users: Array.isArray(d.users) ? d.users : [],
+        surveys: Array.isArray(d.surveys) ? d.surveys : [],
+        bots: Array.isArray(d.bots) ? d.bots : [],
+        responses: Array.isArray(d.responses) ? d.responses : []
+      };
+      return;
+    }
+  } catch (e) {}
+  db = { users: [], surveys: [], bots: [], responses: [] };
+}
 
-        function saLogin() {
-            const login = document.getElementById('saLogin').value.trim();
-            const pass = document.getElementById('saPassword').value;
-            const err = document.getElementById('authError');
-            if (login === 'root' && pass === 'root123') {
-                localStorage.setItem(SA_SESSION, '1');
-                document.getElementById('authScreen').style.display = 'none';
-                document.getElementById('appScreen').style.display = 'block';
-                refreshData();
-            } else {
-                err.textContent = 'Неверный логин или пароль';
-                err.classList.add('show');
-            }
-        }
-        function saLogout() {
-            localStorage.removeItem(SA_SESSION);
-            location.reload();
-        }
+function saveAll() {
+  try {
+    localStorage.setItem(DATA_KEY, JSON.stringify(db));
+    if (channel) { try { channel.postMessage({ type: 'update', at: Date.now() }); } catch (e) {} }
+  } catch (e) {}
+}
 
-        function renderMetrics() {
-            const uniqueDevices = new Set(db.users.map(u => u.deviceId).filter(Boolean));
-            const banned = db.users.filter(u => u.banned).length;
-            const active = db.users.length - banned;
-            document.getElementById('metricRow').innerHTML = `
+function refreshData() {
+  loadAll();
+  renderMetrics();
+  renderUsers();
+  renderDevices();
+  renderSummary();
+}
+
+function saLogin() {
+  const login = document.getElementById('saLogin').value.trim();
+  const pass = document.getElementById('saPassword').value;
+  const err = document.getElementById('authError');
+  if (login === 'root' && pass === 'root123') {
+    localStorage.setItem(SA_SESSION, '1');
+    document.getElementById('authScreen').style.display = 'none';
+    document.getElementById('appScreen').style.display = 'block';
+    refreshData();
+  } else {
+    err.textContent = 'Неверный логин или пароль';
+    err.classList.add('show');
+  }
+}
+function saLogout() {
+  localStorage.removeItem(SA_SESSION);
+  location.reload();
+}
+
+function renderMetrics() {
+  const uniqueDevices = new Set(db.users.map(u => u.deviceId).filter(Boolean));
+  const banned = db.users.filter(u => u.banned).length;
+  const active = db.users.length - banned;
+  document.getElementById('metricRow').innerHTML = `
     <div class="metric"><div class="lbl">Пользователей</div><div class="val">${db.users.length}</div></div>
     <div class="metric success"><div class="lbl">Активных</div><div class="val">${active}</div></div>
     <div class="metric danger"><div class="lbl">Забанено</div><div class="val">${banned}</div></div>
@@ -940,53 +568,52 @@
     <div class="metric"><div class="lbl">Анкет</div><div class="val">${db.surveys.length}</div></div>
     <div class="metric"><div class="lbl">Ответов</div><div class="val">${db.responses.length}</div></div>
   `;
-        }
+}
 
-        function formatDate(ts) {
-            try {
-                const d = new Date(ts);
-                return d.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-            } catch (e) { return '—'; }
-        }
+function formatDate(ts) {
+  try {
+    return new Date(ts).toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+  } catch (e) { return '—'; }
+}
 
-        function renderUsers() {
-            const box = document.getElementById('usersBox');
-            const filter = (document.getElementById('filterText').value || '').toLowerCase();
-            const status = document.getElementById('filterStatus').value;
-            const sort = document.getElementById('filterSort').value;
-            let users = db.users.slice();
-            if (filter) {
-                users = users.filter(u =>
-                    (u.name || '').toLowerCase().includes(filter) ||
-                    (u.deviceId || '').toLowerCase().includes(filter) ||
-                    (u.id || '').toLowerCase().includes(filter)
-                );
-            }
-            if (status === 'active') users = users.filter(u => !u.banned);
-            else if (status === 'banned') users = users.filter(u => u.banned);
-            if (sort === 'new') users.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-            else if (sort === 'old') users.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-            else if (sort === 'name') users.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
+function renderUsers() {
+  const box = document.getElementById('usersBox');
+  const filter = (document.getElementById('filterText').value || '').toLowerCase();
+  const status = document.getElementById('filterStatus').value;
+  const sort = document.getElementById('filterSort').value;
+  let users = db.users.slice();
+  if (filter) {
+    users = users.filter(u =>
+      (u.name || '').toLowerCase().includes(filter) ||
+      (u.deviceId || '').toLowerCase().includes(filter) ||
+      (u.id || '').toLowerCase().includes(filter)
+    );
+  }
+  if (status === 'active') users = users.filter(u => !u.banned);
+  else if (status === 'banned') users = users.filter(u => u.banned);
+  if (sort === 'new') users.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+  else if (sort === 'old') users.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+  else if (sort === 'name') users.sort((a, b) => (a.name || '').localeCompare(b.name || ''));
 
-            if (!users.length) {
-                box.innerHTML = '<div class="empty">Нет пользователей по заданному фильтру</div>';
-                return;
-            }
-            box.innerHTML = '';
-            users.forEach(u => {
-                const surveysCount = db.surveys.filter(s => s.ownerId === u.id).length;
-                const botsCount = db.bots.filter(b => b.ownerId === u.id).length;
-                const responsesCount = db.responses.filter(r => {
-                    const s = db.surveys.find(x => x.id === r.surveyId);
-                    return s && s.ownerId === u.id;
-                }).length;
-                const dev = u.device || {};
-                const lastDev = u.lastDevice || dev;
-                const src = u.avatar || DEFAULT_AVATAR;
-                const deviceAccounts = db.users.filter(x => x.deviceId === u.deviceId).length;
-                const card = document.createElement('div');
-                card.className = 'user-row' + (u.banned ? ' banned' : '');
-                card.innerHTML = `
+  if (!users.length) {
+    box.innerHTML = '<div class="empty">Нет пользователей по заданному фильтру</div>';
+    return;
+  }
+  box.innerHTML = '';
+  users.forEach(u => {
+    const surveysCount = db.surveys.filter(s => s.ownerId === u.id).length;
+    const botsCount = db.bots.filter(b => b.ownerId === u.id).length;
+    const responsesCount = db.responses.filter(r => {
+      const s = db.surveys.find(x => x.id === r.surveyId);
+      return s && s.ownerId === u.id;
+    }).length;
+    const dev = u.device || {};
+    const lastDev = u.lastDevice || dev;
+    const src = u.avatar || DEFAULT_AVATAR;
+    const deviceAccounts = db.users.filter(x => x.deviceId === u.deviceId).length;
+    const card = document.createElement('div');
+    card.className = 'user-row' + (u.banned ? ' banned' : '');
+    card.innerHTML = `
       <div class="user-top">
         <div class="user-avatar"><img src="${src}" alt=""></div>
         <div style="flex:1;min-width:0">
@@ -997,7 +624,7 @@
           <div class="user-sub">UID: ${escapeHtml(u.id)} • Регистрация: ${formatDate(u.createdAt)} • Входов: ${u.loginCount || 0}</div>
         </div>
       </div>
-      <div class="data-table">
+      <div class="data-grid">
         <div class="data-cell accent"><div class="k">Device ID</div><div class="v">${escapeHtml(u.deviceId || '—')}</div></div>
         <div class="data-cell"><div class="k">Аккаунтов на устройстве</div><div class="v">${deviceAccounts}</div></div>
         <div class="data-cell"><div class="k">Платформа</div><div class="v">${escapeHtml(dev.platform || '—')}</div></div>
@@ -1006,107 +633,101 @@
         <div class="data-cell"><div class="k">Часовой пояс</div><div class="v">${escapeHtml(dev.timezone || '—')}</div></div>
         <div class="data-cell"><div class="k">CPU / RAM</div><div class="v">${dev.cores || '—'} / ${dev.memory || '—'} GB</div></div>
         <div class="data-cell"><div class="k">Touch / Online</div><div class="v">${escapeHtml(dev.touch || '—')} / ${escapeHtml(dev.online || '—')}</div></div>
-        <div class="data-cell"><div class="k">Cookies / DNT</div><div class="v">${escapeHtml(dev.cookies || '—')} / ${escapeHtml(dev.doNotTrack || '—')}</div></div>
-        <div class="data-cell"><div class="k">Pixel Ratio</div><div class="v">${dev.pixelRatio || '—'}</div></div>
         <div class="data-cell"><div class="k">Анкет / Ботов / Ответов</div><div class="v">${surveysCount} / ${botsCount} / ${responsesCount}</div></div>
         <div class="data-cell"><div class="k">Последний вход</div><div class="v">${formatDate(u.lastLoginAt)}</div></div>
         <div class="data-cell full"><div class="k">User-Agent</div><div class="v" style="font-size:11px">${escapeHtml(dev.ua || '—')}</div></div>
-        <div class="data-cell full"><div class="k">URL входа / Referrer</div><div class="v" style="font-size:11px">${escapeHtml(dev.url || '—')} / ${escapeHtml(dev.referrer || '—')}</div></div>
         ${u.lastDevice ? `<div class="data-cell full"><div class="k">Последний вход — устройство</div><div class="v" style="font-size:11px">${escapeHtml(lastDev.ua || '—')}</div></div>` : ''}
       </div>
       <div class="user-actions">
         ${u.banned
-                        ? `<button class="btn success sm" onclick="unbanUser('${u.id}')">✓ Разбанить</button>`
-                        : `<button class="btn warn sm" onclick="banUser('${u.id}')">Забанить</button>`}
+          ? `<button class="btn success sm" onclick="unbanUser('${u.id}')">✓ Разбанить</button>`
+          : `<button class="btn warn sm" onclick="banUser('${u.id}')">Забанить</button>`}
         <button class="btn sm" onclick="openEditModal('${u.id}')">Редактировать</button>
         <button class="btn danger sm" onclick="deleteUser('${u.id}')">Удалить</button>
       </div>
     `;
-                box.appendChild(card);
-            });
-        }
+    box.appendChild(card);
+  });
+}
 
-        async function banUser(id) {
-            const u = db.users.find(x => x.id === id);
-            if (!u) return;
-            if (!confirm(`Забанить пользователя «${u.name}»?\nЕго анкеты станут недоступны для прохождения.`)) return;
-            u.banned = true;
-            u.bannedAt = Date.now();
-            await SurveyAPI.saveState(db);
-            await refreshData();
-        }
+function banUser(id) {
+  const u = db.users.find(x => x.id === id);
+  if (!u) return;
+  if (!confirm(`Забанить пользователя «${u.name}»?`)) return;
+  u.banned = true;
+  u.bannedAt = Date.now();
+  saveAll();
+  refreshData();
+}
 
-        async function unbanUser(id) {
-            const u = db.users.find(x => x.id === id);
-            if (!u) return;
-            u.banned = false;
-            delete u.bannedAt;
-            await SurveyAPI.saveState(db);
-            await refreshData();
-        }
+function unbanUser(id) {
+  const u = db.users.find(x => x.id === id);
+  if (!u) return;
+  u.banned = false;
+  delete u.bannedAt;
+  saveAll();
+  refreshData();
+}
 
-        async function deleteUser(id) {
-            const u = db.users.find(x => x.id === id);
-            if (!u) return;
-            if (!confirm(`Удалить пользователя «${u.name}»?\nВсе его анкеты, боты и ответы будут удалены безвозвратно.`)) return;
-            const userSurveyIds = db.surveys.filter(s => s.ownerId === id).map(s => s.id);
-            const userBotIds = db.bots.filter(b => b.ownerId === id).map(b => b.id);
-            db.surveys = db.surveys.filter(s => s.ownerId !== id);
-            db.bots = db.bots.filter(b => b.ownerId !== id);
-            db.responses = db.responses.filter(r => !userSurveyIds.includes(r.surveyId) && !userBotIds.includes(r.botId));
-            db.users = db.users.filter(x => x.id !== id);
-            await SurveyAPI.saveState(db);
-            await refreshData();
-        }
+function deleteUser(id) {
+  const u = db.users.find(x => x.id === id);
+  if (!u) return;
+  if (!confirm(`Удалить пользователя «${u.name}» и все его данные?`)) return;
+  const userSurveyIds = db.surveys.filter(s => s.ownerId === id).map(s => s.id);
+  const userBotIds = db.bots.filter(b => b.ownerId === id).map(b => b.id);
+  db.surveys = db.surveys.filter(s => s.ownerId !== id);
+  db.bots = db.bots.filter(b => b.ownerId !== id);
+  db.responses = db.responses.filter(r => !userSurveyIds.includes(r.surveyId) && !userBotIds.includes(r.botId));
+  db.users = db.users.filter(x => x.id !== id);
+  saveAll();
+  refreshData();
+}
 
-        function openEditModal(id) {
-            const u = db.users.find(x => x.id === id);
-            if (!u) return;
-            editingUserId = id;
-            document.getElementById('editName').value = u.name || '';
-            document.getElementById('editPassword').value = '';
-            document.getElementById('editAvatar').value = u.avatar || '';
-            document.getElementById('editModal').classList.add('show');
-        }
-        function closeEditModal() {
-            editingUserId = null;
-            document.getElementById('editModal').classList.remove('show');
-        }
-        async function saveUserEdit() {
-            const u = db.users.find(x => x.id === editingUserId);
-            if (!u) return;
-            const name = document.getElementById('editName').value.trim();
-            const pass = document.getElementById('editPassword').value;
-            const avatar = document.getElementById('editAvatar').value.trim();
-            if (!name) return alert('Имя не может быть пустым');
-            if (db.users.some(x => x.id !== u.id && (x.name || '').toLowerCase() === name.toLowerCase())) {
-                return alert('Имя уже занято');
-            }
-            u.name = name;
-            if (pass) u.password = pass;
-            u.avatar = avatar;
-            await SurveyAPI.saveState(db);
-            closeEditModal();
-            await refreshData();
-        }
+function openEditModal(id) {
+  const u = db.users.find(x => x.id === id);
+  if (!u) return;
+  editingUserId = id;
+  document.getElementById('editName').value = u.name || '';
+  document.getElementById('editAvatar').value = u.avatar || '';
+  document.getElementById('editModal').classList.add('show');
+}
+function closeEditModal() {
+  editingUserId = null;
+  document.getElementById('editModal').classList.remove('show');
+}
+function saveUserEdit() {
+  const u = db.users.find(x => x.id === editingUserId);
+  if (!u) return;
+  const name = document.getElementById('editName').value.trim();
+  const avatar = document.getElementById('editAvatar').value.trim();
+  if (!name) return alert('Имя не может быть пустым');
+  if (db.users.some(x => x.id !== u.id && (x.name || '').toLowerCase() === name.toLowerCase())) {
+    return alert('Имя уже занято');
+  }
+  u.name = name;
+  u.avatar = avatar;
+  saveAll();
+  closeEditModal();
+  refreshData();
+}
 
-        function renderDevices() {
-            const box = document.getElementById('devicesBox');
-            const map = {};
-            db.users.forEach(u => {
-                const id = u.deviceId || 'unknown';
-                if (!map[id]) map[id] = { id, users: [], device: u.device || {} };
-                map[id].users.push(u);
-            });
-            const ids = Object.keys(map);
-            if (!ids.length) { box.innerHTML = '<div class="empty">Нет данных об устройствах</div>'; return; }
-            box.innerHTML = '';
-            ids.sort((a, b) => map[b].users.length - map[a].users.length).forEach(id => {
-                const g = map[id];
-                const dev = g.device || {};
-                const card = document.createElement('div');
-                card.className = 'device-row';
-                card.innerHTML = `
+function renderDevices() {
+  const box = document.getElementById('devicesBox');
+  const map = {};
+  db.users.forEach(u => {
+    const id = u.deviceId || 'unknown';
+    if (!map[id]) map[id] = { id, users: [], device: u.device || {} };
+    map[id].users.push(u);
+  });
+  const ids = Object.keys(map);
+  if (!ids.length) { box.innerHTML = '<div class="empty">Нет данных об устройствах</div>'; return; }
+  box.innerHTML = '';
+  ids.sort((a, b) => map[b].users.length - map[a].users.length).forEach(id => {
+    const g = map[id];
+    const dev = g.device || {};
+    const card = document.createElement('div');
+    card.className = 'device-row';
+    card.innerHTML = `
       <div class="device-top">
         <div class="device-icon-box">📱</div>
         <div style="flex:1;min-width:0">
@@ -1118,24 +739,24 @@
         ${g.users.map(u => `<span class="account-chip${u.banned ? ' banned' : ''}">${escapeHtml(u.name)}${u.banned ? ' (бан)' : ''}</span>`).join('')}
       </div>
     `;
-                box.appendChild(card);
-            });
-        }
+    box.appendChild(card);
+  });
+}
 
-        function renderSummary() {
-            const box = document.getElementById('summaryBox');
-            const totalResponses = db.responses.length;
-            const publicResponses = db.responses.filter(r => r.source === 'public').length;
-            const botResponses = db.responses.filter(r => r.source === 'bot').length;
-            const topSurveys = db.surveys.map(s => ({
-                title: s.title,
-                count: db.responses.filter(r => r.surveyId === s.id).length,
-                owner: db.users.find(u => u.id === s.ownerId)?.name || '—',
-                banned: db.users.find(u => u.id === s.ownerId)?.banned
-            })).sort((a, b) => b.count - a.count).slice(0, 5);
+function renderSummary() {
+  const box = document.getElementById('summaryBox');
+  const totalResponses = db.responses.length;
+  const publicResponses = db.responses.filter(r => r.source === 'public').length;
+  const botResponses = db.responses.filter(r => r.source === 'bot').length;
+  const topSurveys = db.surveys.map(s => ({
+    title: s.title,
+    count: db.responses.filter(r => r.surveyId === s.id).length,
+    owner: db.users.find(u => u.id === s.ownerId)?.name || '—',
+    banned: db.users.find(u => u.id === s.ownerId)?.banned
+  })).sort((a, b) => b.count - a.count).slice(0, 5);
 
-            box.innerHTML = `
-    <div class="metric-row" style="margin-bottom:14px">
+  box.innerHTML = `
+    <div class="metric-row" style="margin-bottom:16px">
       <div class="metric"><div class="lbl">Всего ответов</div><div class="val">${totalResponses}</div></div>
       <div class="metric"><div class="lbl">От людей</div><div class="val">${publicResponses}</div></div>
       <div class="metric"><div class="lbl">От ботов</div><div class="val">${botResponses}</div></div>
@@ -1152,27 +773,26 @@
       `).join('') : '<div class="empty">Нет данных</div>'}
     </div>
   `;
-        }
+}
 
-        document.getElementById('saPassword').addEventListener('keydown', (e) => { if (e.key === 'Enter') saLogin(); });
-        document.getElementById('saLogin').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('saPassword').focus(); });
+document.getElementById('saPassword').addEventListener('keydown', (e) => { if (e.key === 'Enter') saLogin(); });
+document.getElementById('saLogin').addEventListener('keydown', (e) => { if (e.key === 'Enter') document.getElementById('saPassword').focus(); });
 
-        if (localStorage.getItem(SA_SESSION) === '1') {
-            document.getElementById('authScreen').style.display = 'none';
-            document.getElementById('appScreen').style.display = 'block';
-            SurveyAPI.init().then(() => refreshData());
-        }
+if (localStorage.getItem(SA_SESSION) === '1') {
+  document.getElementById('authScreen').style.display = 'none';
+  document.getElementById('appScreen').style.display = 'block';
+  refreshData();
+}
 
-        SurveyAPI.onChange((data, reason) => {
-            if (reason === 'fetch' && localStorage.getItem(SA_SESSION) === '1') {
-                db = data;
-                renderMetrics();
-                renderUsers();
-                renderDevices();
-                renderSummary();
-            }
-        });
-    </script>
+if (channel) channel.onmessage = (e) => {
+  if (e.data && e.data.type === 'update' && localStorage.getItem(SA_SESSION) === '1') refreshData();
+};
+window.addEventListener('storage', (e) => {
+  if (e.key === DATA_KEY && localStorage.getItem(SA_SESSION) === '1') refreshData();
+});
+setInterval(() => {
+  if (localStorage.getItem(SA_SESSION) === '1') refreshData();
+}, 2000);
+</script>
 </body>
-
 </html>

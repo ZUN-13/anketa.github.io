@@ -5,515 +5,909 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Админ-панель</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="api.js"></script>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: linear-gradient(135deg, #eef2ff 0%, #f8fafc 100%); color: #1f2937; min-height: 100vh; font-size: 15px; }
-  header { background: linear-gradient(135deg, #4f46e5, #7c3aed); color: #fff; padding: 14px 18px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; box-shadow: 0 4px 16px rgba(79,70,229,0.3); position: relative; }
-  header h1 { margin: 0; font-size: 17px; }
-  .header-right { display: flex; align-items: center; gap: 10px; }
-  .user-chip { background: rgba(255,255,255,0.18); padding: 4px 10px; border-radius: 10px; font-size: 12px; display: flex; align-items: center; gap: 6px; }
-  .user-chip .av { width: 22px; height: 22px; border-radius: 50%; background: #cbd5e1; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
-  .user-chip .av img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .burger { background: rgba(255,255,255,0.15); border: none; color: #fff; width: 40px; height: 40px; border-radius: 10px; cursor: pointer; font-size: 20px; display: flex; align-items: center; justify-content: center; padding: 0; }
-  .menu { position: absolute; top: 62px; right: 18px; background: #fff; border-radius: 12px; box-shadow: 0 12px 32px rgba(15,23,42,0.18); padding: 6px; min-width: 210px; z-index: 100; display: none; }
+  body {
+    margin: 0;
+    font-family: 'Google Sans', Roboto, Arial, sans-serif;
+    background: #f1f3f4;
+    color: #202124;
+    min-height: 100vh;
+    font-size: 14px;
+  }
+  header {
+    background: #fff;
+    border-bottom: 1px solid #dadce0;
+    padding: 0 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 56px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    gap: 8px;
+  }
+  header h1 { margin: 0; font-size: 17px; font-weight: 400; display: flex; align-items: center; gap: 8px; }
+  header h1 .logo { color: #1a73e8; font-weight: 500; }
+  .header-right { display: flex; align-items: center; gap: 8px; }
+  .burger {
+    background: transparent;
+    border: none;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    color: #5f6368;
+    transition: background 0.15s;
+    margin: 0;
+  }
+  .burger:hover { background: #f1f3f4; }
+  .menu {
+    position: absolute;
+    top: 56px;
+    right: 16px;
+    background: #fff;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(60,64,67,0.2), 0 4px 20px rgba(60,64,67,0.15);
+    padding: 6px 0;
+    min-width: 200px;
+    z-index: 100;
+    display: none;
+  }
   .menu.open { display: block; }
-  .menu button { display: block; width: 100%; text-align: left; background: transparent; color: #1f2937; border: none; padding: 10px 12px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; }
-  .menu button:hover { background: #eef2ff; color: #4338ca; }
-  .menu .divider { height: 1px; background: #eef2f7; margin: 4px 0; }
-  .container { max-width: 1240px; margin: 0 auto; padding: 16px; }
+  .menu button {
+    display: block;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    color: #3c4043;
+    border: none;
+    padding: 10px 20px;
+    border-radius: 0;
+    font-size: 14px;
+    font-weight: 400;
+    cursor: pointer;
+    margin: 0;
+    transition: background 0.15s;
+  }
+  .menu button:hover { background: #f1f3f4; color: #202124; }
+  .menu .divider { height: 1px; background: #e8eaed; margin: 6px 0; }
+  .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
+  .card {
+    background: #fff;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 16px;
+    border: 1px solid #dadce0;
+  }
+  .card h2 { margin: 0 0 16px; font-size: 16px; font-weight: 500; color: #202124; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+  .card h2 .badge { background: #e8f0fe; color: #1967d2; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+  input, select, button, textarea {
+    font-family: inherit;
+    font-size: 14px;
+    padding: 9px 12px;
+    border-radius: 4px;
+    border: 1px solid #dadce0;
+    outline: none;
+    background: #fff;
+    color: #202124;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  input:focus, select:focus, textarea:focus { border-color: #1a73e8; box-shadow: 0 0 0 1px #1a73e8; }
+  button {
+    background: #1a73e8;
+    color: #fff;
+    border: none;
+    cursor: pointer;
+    font-weight: 500;
+    padding: 9px 20px;
+    border-radius: 4px;
+    transition: background 0.15s, box-shadow 0.15s;
+    font-size: 14px;
+  }
+  button:hover { background: #1557b0; box-shadow: 0 1px 3px rgba(60,64,67,0.3); }
+  button.secondary { background: #fff; color: #1a73e8; border: 1px solid #dadce0; }
+  button.secondary:hover { background: #f8f9fa; box-shadow: none; }
+  button.danger { background: #fff; color: #d93025; border: 1px solid #dadce0; }
+  button.danger:hover { background: #fce8e6; box-shadow: none; }
+  button.success { background: #fff; color: #137333; border: 1px solid #dadce0; }
+  button.success:hover { background: #e6f4ea; box-shadow: none; }
+  button.flat { background: transparent; color: #1a73e8; padding: 6px 12px; }
+  button.flat:hover { background: #e8f0fe; box-shadow: none; }
+  button.sm { padding: 6px 12px; font-size: 12px; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .row input[type="text"] { flex: 1; min-width: 140px; margin: 0; }
   .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-  .card { background: #fff; border-radius: 14px; padding: 16px; box-shadow: 0 6px 24px rgba(15,23,42,0.08); margin-bottom: 16px; border: 1px solid #eef2f7; }
-  .card h2 { margin-top: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  input, select, button, textarea { font-family: inherit; font-size: 14px; padding: 9px 11px; border-radius: 8px; border: 1px solid #cbd5e1; outline: none; background: #fff; }
-  button { background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; border: none; cursor: pointer; font-weight: 500; transition: transform 0.15s, box-shadow 0.15s; }
-  button:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(79,70,229,0.35); }
-  button.secondary { background: #64748b; }
-  button.danger { background: linear-gradient(135deg, #ef4444, #dc2626); }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
-  .row input[type="text"], .row input[type="password"] { flex: 1; min-width: 140px; }
-  .question-block { border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; margin-bottom: 10px; background: #f8fafc; }
+  .question-block {
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    padding: 12px;
+    margin-bottom: 12px;
+    background: #f8f9fa;
+  }
+  .question-block .row { margin-bottom: 8px; }
+  .question-block .row input { margin: 0; }
   .option-row { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; }
-  .option-row input { flex: 1; }
-  .list-item { display: flex; justify-content: space-between; align-items: center; padding: 9px 10px; border-bottom: 1px solid #eef2f7; gap: 10px; flex-wrap: wrap; }
-  .badge { background: #e0e7ff; color: #3730a3; padding: 2px 9px; border-radius: 10px; font-size: 11px; font-weight: 600; }
-  .badge.mine { background: #dcfce7; color: #166534; }
-  .badge.other { background: #fef3c7; color: #92400e; }
-  .muted { color: #64748b; font-size: 12px; }
-  .avatar { width: 34px; height: 34px; border-radius: 50%; background: #cbd5e1; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; }
-  .avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .bot-row { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+  .option-row input { flex: 1; margin: 0; }
+  .option-row button { padding: 6px 10px; font-size: 12px; }
+  .list-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px;
+    border-bottom: 1px solid #e8eaed;
+    gap: 10px;
+    flex-wrap: wrap;
+    transition: background 0.15s;
+  }
+  .list-item:hover { background: #f8f9fa; }
+  .list-item:last-child { border-bottom: none; }
+  .list-item .info { flex: 1; min-width: 0; }
+  .list-item .info strong { font-weight: 500; color: #202124; font-size: 14px; }
+  .list-item .info .meta { color: #5f6368; font-size: 12px; margin-top: 2px; }
+  .chip {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 12px;
+    background: #e8f0fe;
+    color: #1967d2;
+    font-weight: 500;
+    margin-left: 6px;
+  }
+  .chip.mine { background: #e6f4ea; color: #137333; }
+  .chip.other { background: #fef7e0; color: #b06000; }
+  .chip.banned { background: #fce8e6; color: #c5221f; }
+  .avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #f1f3f4;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    color: #5f6368;
+    font-weight: 500;
+    font-size: 14px;
+  }
+  .avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .bot-row { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 0; }
   .tab-hidden { display: none; }
-  .answer-edit { background: #f8fafc; border-radius: 10px; padding: 12px; margin-bottom: 10px; border-left: 4px solid #6366f1; }
-  .answer-edit .question-block { background: #fff; }
   .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .profile-preview { width: 48px; height: 48px; border-radius: 50%; background: #cbd5e1; overflow: hidden; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border: 2px solid #e2e8f0; }
-  .profile-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .photo-btn { background: #eef2ff; color: #4338ca; font-size: 13px; padding: 8px 12px; border-radius: 8px; cursor: pointer; border: 1px solid #c7d2fe; display: inline-block; }
-  .results-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; padding: 12px; background: #f8fafc; border-radius: 12px; border: 1px solid #e2e8f0; }
-  .results-toolbar label { font-size: 12px; font-weight: 600; color: #475569; display: block; margin-bottom: 4px; }
-  .results-toolbar .field { flex: 1; min-width: 160px; }
-  .results-toolbar select { width: 100%; padding: 10px 12px; font-size: 14px; }
-  .results-summary-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
-  .summary-card { flex: 1; min-width: 140px; background: linear-gradient(135deg, #eef2ff, #e0e7ff); border-radius: 12px; padding: 12px 16px; border: 1px solid #c7d2fe; }
-  .summary-card .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #6366f1; font-weight: 700; margin-bottom: 4px; }
-  .summary-card .value { font-size: 22px; font-weight: 800; color: #312e81; line-height: 1.1; }
-  .result-block { border: 1px solid #e2e8f0; border-radius: 14px; margin-bottom: 18px; background: #fff; overflow: hidden; }
-  .result-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 14px; background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; flex-wrap: wrap; }
-  .result-header h3 { margin: 0; font-size: 14px; font-weight: 600; flex: 1; word-break: break-word; }
-  .result-header .qnum { background: rgba(255,255,255,0.22); width: 26px; height: 26px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; }
-  .result-body { display: grid; grid-template-columns: 1.1fr 1fr; gap: 0; }
+  .profile-preview {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #f1f3f4;
+    overflow: hidden;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #dadce0;
+    color: #5f6368;
+    font-weight: 500;
+  }
+  .profile-preview img { width: 100%; height: 100%; object-fit: cover; }
+  .photo-btn {
+    background: #e8f0fe;
+    color: #1a73e8;
+    font-size: 13px;
+    padding: 8px 16px;
+    border-radius: 4px;
+    cursor: pointer;
+    border: none;
+    display: inline-block;
+    font-weight: 500;
+    transition: background 0.15s;
+  }
+  .photo-btn:hover { background: #d2e3fc; }
+  .results-toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 16px;
+    padding: 12px;
+    background: #f8f9fa;
+    border-radius: 8px;
+    border: 1px solid #e8eaed;
+  }
+  .results-toolbar .field { flex: 1; min-width: 180px; }
+  .results-toolbar label { font-size: 12px; font-weight: 500; color: #5f6368; display: block; margin-bottom: 4px; }
+  .results-toolbar select { width: 100%; margin: 0; }
+  .results-summary-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .summary-card {
+    flex: 1;
+    min-width: 130px;
+    background: #fff;
+    border-radius: 8px;
+    padding: 14px 16px;
+    border: 1px solid #dadce0;
+  }
+  .summary-card .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #5f6368; font-weight: 500; margin-bottom: 4px; }
+  .summary-card .value { font-size: 22px; font-weight: 400; color: #202124; line-height: 1.1; }
+  .result-block {
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    background: #fff;
+    overflow: hidden;
+  }
+  .result-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 16px;
+    background: #f8f9fa;
+    border-bottom: 1px solid #e8eaed;
+    flex-wrap: wrap;
+  }
+  .result-header h3 { margin: 0; font-size: 14px; font-weight: 500; flex: 1; min-width: 0; color: #202124; word-break: break-word; }
+  .result-header .qnum {
+    background: #e8f0fe;
+    color: #1967d2;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+  .result-header .qbadge { color: #5f6368; font-size: 12px; flex-shrink: 0; }
+  .result-body { display: grid; grid-template-columns: 1.2fr 1fr; gap: 0; }
   @media (max-width: 760px) { .result-body { grid-template-columns: 1fr; } }
-  .chart-wrap { padding: 14px; border-right: 1px solid #eef2f7; }
-  @media (max-width: 760px) { .chart-wrap { border-right: none; border-bottom: 1px solid #eef2f7; } }
-  .chart-canvas-wrap { position: relative; width: 100%; height: 260px; }
-  @media (max-width: 640px) { .chart-canvas-wrap { height: 220px; } }
+  .chart-wrap { padding: 16px; border-right: 1px solid #e8eaed; min-width: 0; }
+  @media (max-width: 760px) { .chart-wrap { border-right: none; border-bottom: 1px solid #e8eaed; } }
+  .chart-canvas-wrap { position: relative; width: 100%; height: 240px; min-height: 240px; }
+  @media (max-width: 640px) { .chart-canvas-wrap { height: 200px; min-height: 200px; } }
   .chart-canvas-wrap canvas { display: block; width: 100% !important; height: 100% !important; }
-  .answers-wrap { padding: 14px; }
-  .answers-list { max-height: 260px; overflow-y: auto; padding-right: 4px; }
-  .answer-row { display: flex; gap: 8px; align-items: flex-start; padding: 7px 0; border-bottom: 1px solid #f1f5f9; }
+  .answers-wrap { padding: 16px; min-width: 0; }
+  .answers-wrap .answers-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #5f6368; font-weight: 500; margin-bottom: 8px; }
+  .answers-list { max-height: 240px; overflow-y: auto; padding-right: 4px; }
+  @media (max-width: 640px) { .answers-list { max-height: 200px; } }
+  .answers-list::-webkit-scrollbar { width: 6px; }
+  .answers-list::-webkit-scrollbar-thumb { background: #dadce0; border-radius: 3px; }
+  .answer-row { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid #f1f3f4; }
+  .answer-row:last-child { border-bottom: none; }
   .answer-content { flex: 1; min-width: 0; }
-  .answer-content .q { font-size: 11px; color: #64748b; font-weight: 600; }
-  .answer-content .a { font-size: 13px; font-weight: 500; word-break: break-word; }
-  .bot-select-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-bottom: 1px solid #eef2f7; cursor: pointer; }
-  .bot-select-item.selected { background: #eef2ff; }
-  .bot-check { width: 18px; height: 18px; border-radius: 6px; border: 2px solid #cbd5e1; display: flex; align-items: center; justify-content: center; flex-shrink: 0; background: #fff; }
-  .bot-select-item.selected .bot-check { background: #4f46e5; border-color: #4f46e5; }
-  .bot-select-item.selected .bot-check::after { content: '✓'; color: #fff; font-size: 12px; font-weight: 700; }
-  .bot-send-bar { background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; border-radius: 12px; padding: 14px; margin-top: 12px; }
-  .bot-send-bar select { width: 100%; padding: 10px; margin-bottom: 10px; border: none; }
-  .bot-send-bar button { background: #fff; color: #4338ca; font-weight: 600; padding: 10px 14px; margin-right: 6px; }
-  .auth-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; background: linear-gradient(135deg, #4f46e5, #7c3aed); }
-  .auth-card { background: #fff; border-radius: 16px; padding: 24px; width: 100%; max-width: 420px; box-shadow: 0 20px 60px rgba(15,23,42,0.3); }
-  .auth-card h1 { margin: 0 0 4px; font-size: 22px; color: #312e81; text-align: center; }
-  .auth-card p.sub { margin: 0 0 18px; font-size: 13px; color: #64748b; text-align: center; }
-  .auth-tabs { display: flex; gap: 6px; margin-bottom: 16px; background: #f1f5f9; border-radius: 10px; padding: 4px; }
-  .auth-tabs button { flex: 1; background: transparent; color: #475569; padding: 8px; border-radius: 8px; font-weight: 600; }
-  .auth-tabs button.active { background: #4f46e5; color: #fff; }
-  .auth-card input { width: 100%; margin-bottom: 10px; padding: 11px 12px; }
-  .auth-card .field-label { font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 4px; display: block; }
-  .auth-card .submit-btn { width: 100%; padding: 12px; font-size: 15px; }
-  .auth-error { background: #fee2e2; color: #991b1b; padding: 10px 12px; border-radius: 8px; font-size: 13px; margin-bottom: 10px; display: none; }
-  .auth-error.show { display: block; }
-  .device-badge { font-size: 11px; color: #64748b; margin-top: 8px; text-align: center; }
+  .answer-content .q { font-size: 12px; color: #5f6368; font-weight: 500; margin-bottom: 2px; }
+  .answer-content .a { font-size: 13px; color: #202124; word-break: break-word; }
+  .empty-chart { display: flex; align-items: center; justify-content: center; height: 100%; color: #9aa0a6; font-size: 13px; }
+  .bot-select-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e8eaed;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .bot-select-item:hover { background: #f8f9fa; }
+  .bot-select-item:last-child { border-bottom: none; }
+  .bot-select-item.selected { background: #e8f0fe; }
+  .bot-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    border: 2px solid #dadce0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    background: #fff;
+    transition: all 0.15s;
+  }
+  .bot-select-item.selected .bot-check { background: #1a73e8; border-color: #1a73e8; }
+  .bot-select-item.selected .bot-check::after { content: '✓'; color: #fff; font-size: 13px; font-weight: 700; }
+  .bot-send-bar {
+    background: #e8f0fe;
+    border-radius: 8px;
+    padding: 16px;
+    margin-top: 12px;
+    border: 1px solid #d2e3fc;
+  }
+  .bot-send-bar .title { font-size: 13px; font-weight: 500; margin-bottom: 10px; color: #1967d2; }
+  .bot-send-bar select { width: 100%; margin-bottom: 10px; }
+  .bot-send-bar .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .bot-toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
+  .bot-toolbar .count-badge { background: #1a73e8; color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; }
+  .multi-survey-list { display: flex; flex-direction: column; gap: 8px; }
+  .survey-builder {
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 12px;
+    background: #fff;
+    position: relative;
+  }
+  .survey-builder-header {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .survey-builder-header input { flex: 1; min-width: 140px; margin: 0; font-weight: 500; }
+  .survey-builder-body { }
+  .survey-builder-footer { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .answers-compact {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 8px;
+  }
+  .answer-card {
+    background: #fff;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    padding: 12px;
+    transition: box-shadow 0.15s;
+  }
+  .answer-card:hover { box-shadow: 0 1px 3px rgba(60,64,67,0.2); }
+  .answer-card-head {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 10px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #f1f3f4;
+  }
+  .answer-card-head .name { font-weight: 500; font-size: 13px; color: #202124; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .answer-card-head .date { font-size: 11px; color: #5f6368; flex-shrink: 0; }
+  .answer-card-body { font-size: 12px; }
+  .answer-item { padding: 4px 0; }
+  .answer-item .q { color: #5f6368; font-size: 11px; margin-bottom: 1px; }
+  .answer-item .a { color: #202124; font-size: 12px; font-weight: 500; word-break: break-word; }
+  .answer-card-actions { display: flex; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #f1f3f4; }
   @media (max-width: 640px) {
     .container { padding: 10px; }
-    .card { padding: 12px; }
+    .card { padding: 14px; }
     header h1 { font-size: 15px; }
-    input, select, button, textarea { font-size: 16px; }
-    .menu { right: 10px; top: 58px; }
+    input, select, button, textarea { font-size: 15px; }
+    .menu { right: 10px; }
+    .results-toolbar { flex-direction: column; align-items: stretch; }
+    .results-toolbar .field { width: 100%; }
+    .summary-card .value { font-size: 18px; }
+    .result-header h3 { font-size: 13px; }
+    .answers-compact { grid-template-columns: 1fr; }
   }
 </style>
 </head>
 <body>
-
-<div id="authScreen" class="auth-screen">
-  <div class="auth-card">
-    <h1>Админ-панель</h1>
-    <p class="sub">Единая база данных</p>
-    <div class="auth-tabs">
-      <button id="tabLogin" class="active" onclick="switchAuth('login')">Вход</button>
-      <button id="tabRegister" onclick="switchAuth('register')">Регистрация</button>
-    </div>
-    <div id="authError" class="auth-error"></div>
-    <div id="loginForm">
-      <label class="field-label">Имя пользователя</label>
-      <input type="text" id="loginName" placeholder="Ваше имя" autocomplete="username">
-      <label class="field-label">Пароль</label>
-      <input type="password" id="loginPassword" placeholder="Пароль" autocomplete="current-password">
-      <button class="submit-btn" onclick="doLogin()">Войти</button>
-    </div>
-    <div id="registerForm" style="display:none">
-      <label class="field-label">Имя пользователя</label>
-      <input type="text" id="regName" placeholder="Ваше имя" autocomplete="username">
-      <label class="field-label">Пароль</label>
-      <input type="password" id="regPassword" placeholder="Минимум 4 символа" autocomplete="new-password">
-      <label class="field-label">Повтор пароля</label>
-      <input type="password" id="regPassword2" placeholder="Повторите пароль" autocomplete="new-password">
-      <button class="submit-btn" onclick="doRegister()">Зарегистрироваться</button>
-    </div>
-    <div class="device-badge" id="deviceBadge"></div>
+<header>
+  <h1><span class="logo">Google</span> Анкетирование</h1>
+  <div class="header-right">
+    <button class="burger" id="burgerBtn" aria-label="Меню">☰</button>
   </div>
-</div>
+  <div class="menu" id="burgerMenu">
+    <button data-tab="surveys">Мои анкеты</button>
+    <button data-tab="allSurveys">Все анкеты</button>
+    <button data-tab="results">Результаты</button>
+    <button data-tab="bots">Боты</button>
+    <button data-tab="responses">Ответы</button>
+  </div>
+</header>
 
-<div id="appScreen" style="display:none">
-  <header>
-    <h1>Админ-панель</h1>
-    <div class="header-right">
-      <div class="user-chip" id="userChip"></div>
-      <button class="burger" id="burgerBtn">☰</button>
-    </div>
-    <div class="menu" id="burgerMenu">
-      <button data-tab="surveys">Мои анкеты</button>
-      <button data-tab="allSurveys">Все анкеты</button>
-      <button data-tab="results">Результаты</button>
-      <button data-tab="bots">Мои боты</button>
-      <button data-tab="responses">Ответы</button>
-      <div class="divider"></div>
-      <button onclick="logout()" style="color:#dc2626">Выйти</button>
-    </div>
-  </header>
-
-  <div class="container">
-    <div id="tab-surveys">
-      <div class="grid">
-        <div class="card">
-          <h2>Создать анкету</h2>
-          <div class="row"><input type="text" id="surveyTitle" placeholder="Название анкеты"></div>
-          <div id="questionsEditor"></div>
-          <div class="row">
-            <button onclick="addQuestion()">Добавить вопрос</button>
-            <button onclick="saveSurvey()">Сохранить</button>
-          </div>
-        </div>
-        <div class="card">
-          <h2>Мои анкеты <span class="badge" id="surveyCount">0</span></h2>
-          <div id="surveyList"></div>
-        </div>
+<div class="container">
+  <div id="tab-surveys">
+    <div class="card">
+      <h2>Создание анкет <span class="badge" id="draftCount">0</span></h2>
+      <div id="surveyBuilders"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="secondary" onclick="addSurveyBuilder()">+ Новая анкета</button>
+        <button onclick="saveAllSurveys()">Сохранить все</button>
       </div>
     </div>
+    <div class="card">
+      <h2>Мои анкеты <span class="badge" id="surveyCount">0</span></h2>
+      <div id="surveyList"></div>
+    </div>
+  </div>
 
-    <div id="tab-allSurveys" class="tab-hidden">
+  <div id="tab-allSurveys" class="tab-hidden">
+    <div class="card">
+      <h2>Все анкеты в системе <span class="badge" id="allSurveyCount">0</span></h2>
+      <p class="muted" style="margin-bottom:12px">Анкеты всех пользователей на этом устройстве.</p>
+      <div id="allSurveyList"></div>
+    </div>
+  </div>
+
+  <div id="tab-bots" class="tab-hidden">
+    <div class="grid">
       <div class="card">
-        <h2>Все анкеты в системе <span class="badge" id="allSurveyCount">0</span></h2>
-        <p class="muted">Анкеты всех пользователей с любых устройств.</p>
-        <div id="allSurveyList"></div>
-      </div>
-    </div>
-
-    <div id="tab-bots" class="tab-hidden">
-      <div class="grid">
-        <div class="card">
-          <h2>Создать бота</h2>
-          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
-            <div class="profile-preview"><img id="botAvatarPreview" src="" alt="" style="display:none"></div>
-            <label class="photo-btn" for="botAvatarInput">Фото профиля</label>
-            <input type="file" id="botAvatarInput" accept="image/*" style="display:none" onchange="handleBotAvatar(event)">
-          </div>
-          <div class="row"><input type="text" id="botName" placeholder="Имя бота"><button onclick="createBot()">Создать</button></div>
-          <div class="row"><button onclick="runAllBotsMine()">Запустить моих ботов по всем анкетам</button></div>
+        <h2>Создать бота</h2>
+        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+          <div class="profile-preview"><img id="botAvatarPreview" src="" alt="" style="display:none"><span id="botAvatarPlaceholder">?</span></div>
+          <label class="photo-btn" for="botAvatarInput">Фото профиля</label>
+          <input type="file" id="botAvatarInput" accept="image/*" style="display:none" onchange="handleBotAvatar(event)">
         </div>
-        <div class="card">
-          <h2>Мои боты <span class="badge" id="botCount">0</span></h2>
-          <div id="botList"></div>
-          <div class="bot-send-bar" id="botSendBar" style="display:none">
-            <select id="botTargetSurvey"></select>
+        <div class="row">
+          <input type="text" id="botName" placeholder="Имя бота">
+          <button onclick="createBot()">Создать</button>
+        </div>
+        <p class="muted">Боты генерируют уникальные ответы как живые люди — с разными формулировками и стилями.</p>
+        <div class="row" style="margin-top:10px">
+          <button class="secondary" onclick="runAllBotsMine()">Запустить моих ботов по всем анкетам</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Мои боты <span class="badge" id="botCount">0</span></h2>
+        <div class="bot-toolbar">
+          <span class="count-badge" id="selectedBotsCount">0 выбрано</span>
+          <button class="flat sm" onclick="selectAllBots()">Выбрать всех</button>
+          <button class="flat sm" onclick="clearBotSelection()">Снять</button>
+        </div>
+        <div id="botList"></div>
+        <div class="bot-send-bar" id="botSendBar" style="display:none">
+          <div class="title">Отправить выбранных ботов в анкету</div>
+          <select id="botTargetSurvey"></select>
+          <div class="btn-row">
             <button onclick="sendSelectedBotsToSurvey()">Отправить выбранных</button>
-            <button onclick="clearBotSelection()" style="background:rgba(255,255,255,0.2);color:#fff">Снять</button>
+            <button class="secondary" onclick="clearBotSelection()">Снять выбор</button>
           </div>
         </div>
       </div>
     </div>
+  </div>
 
-    <div id="tab-responses" class="tab-hidden">
-      <div class="card">
-        <h2>Редактирование ответов</h2>
-        <div class="row"><select id="editSurveySelect" onchange="renderResponsesEdit()"></select></div>
-        <div id="responsesEditBox"></div>
+  <div id="tab-responses" class="tab-hidden">
+    <div class="card">
+      <h2>Ответы в моих анкетах</h2>
+      <div class="row">
+        <select id="editSurveySelect" onchange="renderResponsesEdit()" style="max-width:400px"></select>
       </div>
+      <div id="responsesEditBox"></div>
     </div>
+  </div>
 
-    <div id="tab-results" class="tab-hidden">
-      <div class="card">
-        <h2>Результаты</h2>
-        <div class="results-toolbar">
-          <div class="field"><label>Анкета</label><select id="resultSurveySelect" onchange="renderResults()"></select></div>
-          <div class="field"><label>Тип диаграммы</label><select id="chartType" onchange="renderResults()">
+  <div id="tab-results" class="tab-hidden">
+    <div class="card">
+      <h2>Результаты</h2>
+      <div class="results-toolbar">
+        <div class="field">
+          <label>Анкета</label>
+          <select id="resultSurveySelect" onchange="renderResults()"></select>
+        </div>
+        <div class="field">
+          <label>Тип диаграммы</label>
+          <select id="chartType" onchange="renderResults()">
             <option value="bar">Столбчатая</option>
             <option value="horizontalBar">Горизонтальная</option>
             <option value="doughnut">Кольцевая</option>
             <option value="pie">Круговая</option>
             <option value="polarArea">Полярная</option>
             <option value="radar">Радар</option>
-          </select></div>
+          </select>
         </div>
-        <div id="resultSummary" class="results-summary-bar"></div>
-        <div id="resultsContainer"></div>
       </div>
+      <div id="resultSummary" class="results-summary-bar"></div>
+      <div id="resultsContainer"></div>
     </div>
   </div>
 </div>
 
 <script>
-const SESSION_KEY = 'survey_admin_session_v6';
+const DATA_KEY = 'survey_app_v7';
+const CHANNEL_NAME = 'survey_updates_v7';
+const SESSION_KEY = 'survey_current_user_v7';
+
 const DEFAULT_AVATAR = `data:image/svg+xml;utf8,${encodeURIComponent(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" fill="#cbd5e1"/>
-  <circle cx="32" cy="24" r="12" fill="#94a3b8"/>
-  <path d="M8 60c0-13 10-22 24-22s24 9 24 22z" fill="#94a3b8"/>
+  <rect width="64" height="64" fill="#f1f3f4"/>
+  <circle cx="32" cy="24" r="12" fill="#dadce0"/>
+  <path d="M8 60c0-13 10-22 24-22s24 9 24 22z" fill="#dadce0"/>
 </svg>
 `)}`;
 
+const FIRST_NAMES = ['Александр','Мария','Дмитрий','Анна','Сергей','Екатерина','Андрей','Ольга','Максим','Татьяна','Иван','Наталья','Артём','Елена','Кирилл','Ирина','Михаил','Светлана','Никита','Юлия','Павел','Виктория','Роман','Дарья','Владимир','Анастасия','Егор','Ксения','Тимур','Полина'];
+const LAST_NAMES = ['Смирнов','Иванова','Кузнецов','Попова','Соколов','Лебедева','Козлов','Новикова','Морозов','Волкова','Петров','Соловьёва','Васильев','Зайцева','Павлов','Павлова','Семёнов','Голубева','Голубев','Виноградова'];
+const BOT_STYLES = ['concise','detailed','friendly','formal','skeptical','enthusiastic'];
+
+const OPEN_ANSWER_BANKS = {
+  like: {
+    concise: ['Удобно и понятно.','Нравится простота.','Всё быстро.','Хорошо сделано.','Приятно пользоваться.'],
+    detailed: ['Больше всего нравится, что всё продумано до мелочей: интерфейс понятный, а действия выполняются быстро.','Ценю, что система не перегружена лишними функциями и при этом закрывает основные задачи.','Нравится стабильность работы и предсказуемое поведение интерфейса.','Радует внимание к деталям: подсказки, аккуратные сообщения, логичные шаги.','Импонирует, что можно быстро разобраться без чтения инструкции.'],
+    friendly: ['Честно, всё очень удобно — разобрался(ась) за пару минут 😊','Нравится, что всё интуитивно, не приходится ломать голову.','Приятно, когда продукт сделан с заботой о людях — вот это как раз такой случай.','Классно, что можно просто пользоваться и не отвлекаться на мелочи.','Очень дружелюбный интерфейс, спасибо разработчикам!'],
+    formal: ['В целом функциональность соответствует заявленным требованиям и удобна в использовании.','Отмечаю корректную реализацию основных сценариев и понятную структуру.','Удобство работы с системой находится на достаточном уровне для повседневного применения.','Реализация интерфейса обеспечивает предсказуемое взаимодействие пользователя с системой.','Положительно оцениваю продуманность навигации и логику построения форм.'],
+    skeptical: ['Вроде бы работает, но местами можно было сделать проще.','Нормально, но не без странностей в интерфейсе.','В целом приемлемо, хотя есть к чему придраться.','Сносно, но ощущение, что можно было аккуратнее.','Не идеально, но пользоваться можно.'],
+    enthusiastic: ['Очень круто! Всё летает, интерфейс приятный — прям кайф!','Обалденно сделано, давно искал(а) что-то подобное!','Восторг! Всё продумано и работает как часы!','Просто супер — быстро, удобно и красиво!','В полном восторге, рекомендую всем!']
+  },
+  dislike: {
+    concise: ['Медленно.','Запутанно.','Неудобно.','Есть баги.','Не хватает функций.'],
+    detailed: ['Не нравится, что некоторые действия требуют лишних шагов — можно было бы сократить путь.','Раздражает нестабильная работа в отдельных сценариях и непонятные сообщения об ошибках.','Не хватает понятной инструкции, местами приходится догадываться о логике.','Огорчает, что важные настройки спрятаны слишком глубоко.','Не устраивает отсутствие быстрой отмены действия — приходится переделывать.'],
+    friendly: ['Честно, местами раздражает — хочется, чтобы было проще :(','Немного запутался(ась) на первых шагах, было бы здорово сделать подсказки.','Жаль, что некоторые вещи спрятаны — я их нашёл(ла) не сразу.','Хочется, чтобы было чуть дружелюбнее к новичкам.','В целом ок, но есть моменты, которые расстраивают.'],
+    formal: ['Отмечаю отдельные недостатки в реализации пользовательских сценариев.','Функциональность требует доработки в части информирования об ошибках.','Навигация местами неочевидна для пользователя без предварительной подготовки.','Имеются замечания к последовательности шагов в некоторых операциях.','Не все элементы интерфейса снабжены достаточными пояснениями.'],
+    skeptical: ['Ожидал(а) большего, если честно.','Есть ощущение, что сыровато.','Не сказал(а) бы, что всё гладко.','Многообещающе, но реализация подкачала.','Сомневаюсь, что так задумано.'],
+    enthusiastic: ['Расстроился(ась), когда столкнулся(ась) с проблемой — хотелось бы лучше!','Очень ждал(а), но местами не оправдало ожиданий.','В целом классно, но эти баги всё портят.','Хочется восторгаться, но есть что починить.','Почти идеально — осталось устранить недочёты!']
+  },
+  suggest: {
+    concise: ['Добавьте тёмную тему.','Нужен поиск.','Хочу автосохранение.','Сделайте фильтры.','Добавьте экспорт.'],
+    detailed: ['Предложил(а) бы добавить подсказки для новых пользователей — это снизит порог входа.','Хотелось бы видеть более наглядную статистику с фильтрами по датам и типам ответов.','Советую упростить навигацию, убрав дублирующие пункты меню.','Стоит добавить сохранение черновиков — это заметно сэкономит время.','Рекомендую сделать кнопку сохранения заметнее и добавить индикатор несохранённых изменений.'],
+    friendly: ['Было бы здорово добавить тёмную тему — многие оценят!','А можно сделать поиск по ответам? Было бы очень удобно :)','Добавьте, пожалуйста, автосохранение — очень выручит!','Хочется фильтров в списке ответов, чтобы быстрее находить нужное.','Было бы классно видеть подсказки при первом запуске.'],
+    formal: ['Целесообразно рассмотреть добавление функции сохранения черновиков.','Рекомендую расширить возможности фильтрации и сортировки данных.','Предлагаю дополнить интерфейс индикаторами состояния операций.','Считаю полезным добавить экспорт отчётов в распространённые форматы.','Рекомендую предусмотреть сценарий восстановления несохранённых данных.'],
+    skeptical: ['Неплохо бы уже добавить нормальный поиск.','Может, стоит наконец сделать тёмную тему?','Давно пора добавить автосохранение.','Хотелось бы увидеть фильтры — это очевидно.','Стоило бы продумать сценарии ошибок лучше.'],
+    enthusiastic: ['Очень хочу тёмную тему — это было бы супер!','Добавьте поиск, пожалуйста, это сильно упростит жизнь!','Автосохранение — must have, очень жду!','Фильтры по ответам — было бы здорово!','Экспорт в Excel — мечта, добавьте, пожалуйста!']
+  },
+  experience: {
+    concise: ['Пользовался раньше.','Есть опыт.','Пробовал аналог.','Сталкивался.','Знакомо.'],
+    detailed: ['Сталкивался(ась) с подобными системами ранее, в целом опыт положительный.','Пользовался(ась) похожими решениями — здесь реализация аккуратнее.','Опыт подсказывает, что главное — стабильность, и она здесь есть.','Пробовал(а) разные варианты, этот выглядит достойно на их фоне.','Случалось работать с аналогами — тут есть свои плюсы и минусы.'],
+    friendly: ['Пользовался(ась) похожими штуками — тут всё приятнее :)','У меня есть опыт с аналогами, этот вариант нравится больше.','Сталкивался(ась) раньше, впечатления хорошие.','Пробовал(а) разные — этот удобнее.','Опыт есть, и он положительный!'],
+    formal: ['Имею опыт работы с аналогичными системами, оцениваю положительно.','Ранее использовал(а) схожие решения, данное демонстрирует более продуманный подход.','Опыт эксплуатации подобных систем подтверждает корректность выбранной архитектуры.','По результатам предыдущего опыта отмечаю достаточный уровень зрелости продукта.','Сравнение с аналогами по личному опыту — в пользу данного решения.'],
+    skeptical: ['Пробовал(а) многое, тут есть к чему стремиться.','Опыт есть, но и замечания тоже.','Сталкивался(ась) с лучшим, но и это сойдёт.','По опыту — есть куда улучшать.','Пользовался(ась), впечатление смешанное.'],
+    enthusiastic: ['Опыт большой — и это одно из лучших решений, что я видел(а)!','Пробовал(а) многое, тут просто восторг!','Сталкивался(ась) с аналогами — этот вне конкуренции!','Опыт есть, и он говорит: это отличный вариант!','Пользовался(ась) — впечатления самые лучшие!']
+  },
+  generic: {
+    concise: ['Всё понятно.','Нормально.','Ок.','Хорошо.','Приемлемо.'],
+    detailed: ['В целом впечатление положительное, интерфейс понятен и логичен.','Отвечаю по существу: всё устроено достаточно продуманно.','Есть что улучшить, но основа хорошая и рабочая.','Ответ простой: мне всё понятно и удобно пользоваться.','Впечатления нормальные, без лишних сложностей и сюрпризов.'],
+    friendly: ['В целом всё понравилось, спасибо!','Было приятно отвечать на вопросы :)','Хорошая анкета, всё понятно.','Спасибо за возможность высказаться!','Всё ок, без лишней суеты.'],
+    formal: ['В целом оцениваю представленную анкету положительно.','Ответы на вопросы не вызвали затруднений.','Формулировки вопросов понятны и корректны.','Замечаний к структуре анкеты не имею.','Анкета составлена логично и последовательно.'],
+    skeptical: ['Ну, в целом нормально.','Не идеально, но пойдёт.','Есть что улучшить, если честно.','Сойдёт для базового уровня.','Нормально, но без восторгов.'],
+    enthusiastic: ['Отличная анкета, спасибо!','Очень понравилось, всё супер!','Класс, всё понятно и быстро!','С удовольствием ответил(а) на вопросы!','Прекрасно, спасибо!']
+  }
+};
+
 const state = {
-  currentUser: null,
   questionCounter: 0,
   charts: [],
-  editingOptions: {},
-  selectedBotIds: new Set()
+  selectedBotIds: new Set(),
+  builders: []
 };
 
 let pendingBotAvatar = '';
-let currentTab = 'surveys';
 
 function uid() { return Math.random().toString(36).slice(2, 10); }
-function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
-function getDeviceId() {
-  let id = localStorage.getItem('survey_device_id');
-  if (!id) { id = 'dev_' + Math.random().toString(36).slice(2, 12); localStorage.setItem('survey_device_id', id); }
-  return id;
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-function getDeviceInfo() {
-  const nav = navigator;
-  const scr = window.screen || {};
-  return {
-    ua: nav.userAgent || '',
-    appVersion: nav.appVersion || '',
-    platform: nav.platform || '',
-    vendor: nav.vendor || '',
-    language: nav.language || '',
-    languages: (nav.languages || []).join(', '),
-    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone || '',
-    screen: `${scr.width || 0}x${scr.height || 0}`,
-    availScreen: `${scr.availWidth || 0}x${scr.availHeight || 0}`,
-    colorDepth: scr.colorDepth || 0,
-    pixelRatio: window.devicePixelRatio || 1,
-    cores: nav.hardwareConcurrency || 0,
-    memory: nav.deviceMemory || 0,
-    touch: ('ontouchstart' in window) ? 'да' : 'нет',
-    online: nav.onLine ? 'да' : 'нет',
-    cookies: nav.cookieEnabled ? 'да' : 'нет',
-    doNotTrack: nav.doNotTrack || '—',
-    referrer: document.referrer || 'прямой заход',
-    url: location.href
-  };
+function loadData() {
+  try {
+    const raw = localStorage.getItem(DATA_KEY);
+    if (raw) {
+      const d = JSON.parse(raw);
+      return {
+        users: Array.isArray(d.users) ? d.users : [],
+        surveys: Array.isArray(d.surveys) ? d.surveys : [],
+        bots: Array.isArray(d.bots) ? d.bots : [],
+        responses: Array.isArray(d.responses) ? d.responses : []
+      };
+    }
+  } catch (e) {}
+  return { users: [], surveys: [], bots: [], responses: [] };
 }
 
-function getData() { return SurveyAPI.getState(); }
-async function persist() { await SurveyAPI.saveState(SurveyAPI.getState()); }
-
-function saveSession(userId) { try { localStorage.setItem(SESSION_KEY, JSON.stringify({ userId, device: getDeviceId() })); } catch (e) {} }
-function loadSession() { try { const r = localStorage.getItem(SESSION_KEY); if (r) return JSON.parse(r); } catch (e) {} return null; }
-function clearSession() { try { localStorage.removeItem(SESSION_KEY); } catch (e) {} }
-
-function switchAuth(mode) {
-  document.getElementById('tabLogin').classList.toggle('active', mode === 'login');
-  document.getElementById('tabRegister').classList.toggle('active', mode === 'register');
-  document.getElementById('loginForm').style.display = mode === 'login' ? 'block' : 'none';
-  document.getElementById('registerForm').style.display = mode === 'register' ? 'block' : 'none';
-  document.getElementById('authError').classList.remove('show');
-}
-function showAuthError(msg) { const el = document.getElementById('authError'); el.textContent = msg; el.classList.add('show'); }
-
-async function doRegister() {
-  const name = document.getElementById('regName').value.trim();
-  const pass = document.getElementById('regPassword').value;
-  const pass2 = document.getElementById('regPassword2').value;
-  if (!name || name.length < 2) return showAuthError('Имя минимум 2 символа');
-  if (!pass || pass.length < 4) return showAuthError('Пароль минимум 4 символа');
-  if (pass !== pass2) return showAuthError('Пароли не совпадают');
-  const data = await SurveyAPI.fetchState();
-  if (data.users.some(u => (u.name || '').toLowerCase() === name.toLowerCase())) return showAuthError('Имя занято');
-  const user = {
-    id: uid(), name, password: pass, avatar: '', deviceId: getDeviceId(), device: getDeviceInfo(),
-    banned: false, createdAt: Date.now(), lastLoginAt: Date.now(), loginCount: 1
-  };
-  data.users.push(user);
-  await SurveyAPI.saveState(data);
-  saveSession(user.id);
-  enterApp(user);
+function saveData(d) {
+  try {
+    localStorage.setItem(DATA_KEY, JSON.stringify(d));
+    notifyChange();
+  } catch (e) {}
 }
 
-async function doLogin() {
-  const name = document.getElementById('loginName').value.trim();
-  const pass = document.getElementById('loginPassword').value;
-  if (!name || !pass) return showAuthError('Введите имя и пароль');
-  const data = await SurveyAPI.fetchState();
-  const user = data.users.find(u => (u.name || '').toLowerCase() === name.toLowerCase() && u.password === pass);
-  if (!user) return showAuthError('Неверное имя или пароль');
-  if (user.banned) return showAuthError('Вы заблокированы');
-  user.lastLoginAt = Date.now();
-  user.loginCount = (user.loginCount || 0) + 1;
-  user.lastDevice = getDeviceInfo();
-  await SurveyAPI.saveState(data);
-  saveSession(user.id);
-  enterApp(user);
+let channel = null;
+try { channel = new BroadcastChannel(CHANNEL_NAME); } catch (e) { channel = null; }
+function notifyChange() {
+  if (channel) { try { channel.postMessage({ type: 'update', at: Date.now() }); } catch (e) {} }
 }
 
-function logout() {
-  clearSession();
-  state.currentUser = null;
-  document.getElementById('appScreen').style.display = 'none';
-  document.getElementById('authScreen').style.display = 'flex';
-  switchAuth('login');
-}
-
-function enterApp(user) {
-  state.currentUser = user;
-  document.getElementById('authScreen').style.display = 'none';
-  document.getElementById('appScreen').style.display = 'block';
-  renderUserChip();
-  refreshAll();
-}
-
-function renderUserChip() {
-  if (!state.currentUser) return;
-  const u = state.currentUser;
-  document.getElementById('userChip').innerHTML = `<div class="av"><img src="${u.avatar || DEFAULT_AVATAR}" alt=""></div><span>${escapeHtml(u.name)}</span>`;
-}
-
-function initAuth() {
-  document.getElementById('deviceBadge').textContent = 'ID устройства: ' + getDeviceId();
-  const sess = loadSession();
-  if (sess && sess.userId) {
-    const data = SurveyAPI.getState();
-    const user = data.users.find(u => u.id === sess.userId);
-    if (user && !user.banned) { enterApp(user); return; }
+function getCurrentUser() {
+  const data = loadData();
+  if (!data.users.length) {
+    const user = {
+      id: uid(),
+      name: 'Пользователь',
+      createdAt: Date.now(),
+      banned: false
+    };
+    data.users.push(user);
+    try { localStorage.setItem(DATA_KEY, JSON.stringify(data)); } catch (e) {}
+    return user;
   }
-  document.getElementById('authScreen').style.display = 'flex';
-  document.getElementById('appScreen').style.display = 'none';
+  let session = null;
+  try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) {}
+  if (session && session.userId) {
+    const u = data.users.find(x => x.id === session.userId);
+    if (u && !u.banned) return u;
+  }
+  const u = data.users.find(x => !x.banned) || data.users[0];
+  try { localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: u.id })); } catch (e) {}
+  return u;
 }
 
-function mySurveys() { return getData().surveys.filter(s => s.ownerId === state.currentUser.id); }
-function myBots() { return getData().bots.filter(b => b.ownerId === state.currentUser.id); }
+function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+function detectCategory(text) {
+  const q = String(text || '').toLowerCase();
+  const isLike = /нрав|любите|хорошо|плюс|преимуществ|достоинств|положительн|предпочт/.test(q);
+  const isDislike = /не нрав|минус|недостат|проблем|жалоб|улучш|изменить|не устраивает/.test(q);
+  const isSuggest = /предлож|идея|рекоменд|совет|как улучшить|что добавить/.test(q);
+  const isExp = /опыт|сталкивались|пользовались|пробовали|случалось/.test(q);
+  if (isLike && !isDislike) return 'like';
+  if (isDislike) return 'dislike';
+  if (isSuggest) return 'suggest';
+  if (isExp) return 'experience';
+  return 'generic';
+}
+
+function generateOpenAnswer(questionText, style) {
+  const cat = detectCategory(questionText);
+  const bank = OPEN_ANSWER_BANKS[cat] || OPEN_ANSWER_BANKS.generic;
+  const pool = bank[style] || bank.detailed || bank.generic;
+  return pick(pool);
+}
+
+function generateAnswers(survey, bot) {
+  const style = bot.style || pick(BOT_STYLES);
+  const answers = {};
+  survey.questions.forEach(q => {
+    if (q.type === 'open') {
+      answers[q.id] = generateOpenAnswer(q.text, style);
+    } else if (q.type === 'semi') {
+      const useOwn = Math.random() < 0.28;
+      if (useOwn) answers[q.id] = generateOpenAnswer(q.text, style);
+      else if (q.multi) {
+        const cnt = 1 + Math.floor(Math.random() * Math.max(1, q.options.length - 1));
+        answers[q.id] = q.options.slice().sort(() => Math.random() - 0.5).slice(0, cnt);
+      } else answers[q.id] = pick(q.options);
+    } else {
+      if (q.multi) {
+        const cnt = 1 + Math.floor(Math.random() * Math.max(1, q.options.length - 1));
+        answers[q.id] = q.options.slice().sort(() => Math.random() - 0.5).slice(0, cnt);
+      } else answers[q.id] = pick(q.options);
+    }
+  });
+  return answers;
+}
 
 function updateStats() {
-  document.getElementById('surveyCount').textContent = mySurveys().length;
-  document.getElementById('botCount').textContent = myBots().length;
-  document.getElementById('allSurveyCount').textContent = getData().surveys.length;
+  const data = loadData();
+  const me = getCurrentUser();
+  const mine = data.surveys.filter(s => s.ownerId === me.id);
+  const myBots = data.bots.filter(b => b.ownerId === me.id);
+  const el = (id) => document.getElementById(id);
+  if (el('surveyCount')) el('surveyCount').textContent = mine.length;
+  if (el('botCount')) el('botCount').textContent = myBots.length;
+  if (el('allSurveyCount')) el('allSurveyCount').textContent = data.surveys.length;
+  if (el('draftCount')) el('draftCount').textContent = state.builders.length;
   updateSelectedBotsUI();
 }
 
-function addQuestion() {
-  const id = 'q_' + (++state.questionCounter);
-  state.editingOptions[id] = { text: '', type: 'closed', multi: false, options: ['', ''] };
-  window.__qDraft = window.__qDraft || {};
-  window.__qDraft[id] = state.editingOptions[id];
-  renderQuestionsEditor();
+function addSurveyBuilder(preset) {
+  const builderId = 'b_' + uid();
+  const builder = {
+    id: builderId,
+    title: preset ? preset.title : '',
+    questions: preset ? preset.questions.map(q => ({ ...q })) : []
+  };
+  if (!preset) {
+    builder.questions.push(makeNewQuestion());
+  }
+  state.builders.push(builder);
+  renderBuilders();
+  updateStats();
 }
 
-function renderQuestionsEditor() {
-  const box = document.getElementById('questionsEditor');
-  const draft = window.__qDraft || {};
-  const ids = Object.keys(draft);
+function makeNewQuestion() {
+  return {
+    id: 'q_' + uid(),
+    text: '',
+    type: 'closed',
+    multi: false,
+    options: ['', '']
+  };
+}
+
+function renderBuilders() {
+  const box = document.getElementById('surveyBuilders');
+  if (!box) return;
+  if (!state.builders.length) {
+    box.innerHTML = '<p class="muted" style="margin-bottom:12px">Нажмите «+ Новая анкета», чтобы начать. Можно создавать несколько анкет одновременно.</p>';
+    return;
+  }
   box.innerHTML = '';
-  ids.forEach((qid, idx) => {
-    const q = draft[qid];
-    const block = document.createElement('div');
-    block.className = 'question-block';
-    block.innerHTML = `
-      <div class="row">
-        <input type="text" placeholder="Вопрос ${idx + 1}" value="${escapeHtml(q.text)}" data-role="qtext">
-        <select data-role="qtype">
-          <option value="closed">С вариантами</option>
-          <option value="semi">Варианты + свой</option>
-          <option value="open">Текстовый</option>
-        </select>
-        <label class="muted" data-role="multiwrap"><input type="checkbox" data-role="qmulti"> несколько</label>
-        <button class="danger" data-role="delq">✕</button>
+  state.builders.forEach((b, bIdx) => {
+    const div = document.createElement('div');
+    div.className = 'survey-builder';
+    div.innerHTML = `
+      <div class="survey-builder-header">
+        <input type="text" placeholder="Название анкеты ${bIdx + 1}" value="${escapeHtml(b.title)}" data-bid="${b.id}" data-role="title">
+        <button class="danger sm" data-role="delbuilder" data-bid="${b.id}">Удалить</button>
       </div>
-      <div class="options"></div>
+      <div class="survey-builder-body" data-bid="${b.id}"></div>
+      <div class="survey-builder-footer">
+        <button class="secondary sm" data-role="addq" data-bid="${b.id}">+ Вопрос</button>
+      </div>
     `;
-    const qtext = block.querySelector('[data-role="qtext"]');
-    const qtype = block.querySelector('[data-role="qtype"]');
-    const qmulti = block.querySelector('[data-role="qmulti"]');
-    const multiwrap = block.querySelector('[data-role="multiwrap"]');
-    qtext.value = q.text;
-    qtype.value = q.type;
-    qmulti.checked = q.multi;
-    qtext.oninput = () => { q.text = qtext.value; };
-    qtype.onchange = () => { q.type = qtype.value; if (q.type !== 'closed') { q.multi = false; qmulti.checked = false; } renderQuestionsEditor(); };
-    qmulti.onchange = () => { q.multi = qmulti.checked; };
-    multiwrap.style.display = q.type === 'closed' ? '' : 'none';
-    block.querySelector('[data-role="delq"]').onclick = () => { delete draft[qid]; renderQuestionsEditor(); };
-    const optBox = block.querySelector('.options');
-    if (q.type !== 'open') {
-      q.options.forEach((o, oi) => {
-        const orow = document.createElement('div');
-        orow.className = 'option-row';
-        orow.innerHTML = `<input type="text" placeholder="Вариант ${oi + 1}" value="${escapeHtml(o)}"><button class="secondary" data-role="delopt">✕</button>`;
-        orow.querySelector('input').oninput = (e) => { q.options[oi] = e.target.value; };
-        orow.querySelector('[data-role="delopt"]').onclick = () => { q.options.splice(oi, 1); renderQuestionsEditor(); };
-        optBox.appendChild(orow);
-      });
-      const addBtn = document.createElement('button');
-      addBtn.textContent = '+ вариант';
-      addBtn.className = 'secondary';
-      addBtn.onclick = () => { q.options.push(''); renderQuestionsEditor(); };
-      optBox.appendChild(addBtn);
-    }
-    box.appendChild(block);
+    const body = div.querySelector('.survey-builder-body');
+    b.questions.forEach((q, qIdx) => {
+      body.appendChild(renderQuestionEditor(b.id, q, qIdx));
+    });
+    div.querySelector('[data-role="title"]').oninput = (e) => {
+      const target = state.builders.find(x => x.id === b.id);
+      if (target) target.title = e.target.value;
+    };
+    div.querySelector('[data-role="delbuilder"]').onclick = () => {
+      state.builders = state.builders.filter(x => x.id !== b.id);
+      renderBuilders();
+      updateStats();
+    };
+    div.querySelector('[data-role="addq"]').onclick = () => {
+      const target = state.builders.find(x => x.id === b.id);
+      if (target) { target.questions.push(makeNewQuestion()); renderBuilders(); }
+    };
+    box.appendChild(div);
   });
 }
 
-async function saveSurvey() {
-  const title = document.getElementById('surveyTitle').value.trim();
-  if (!title) { alert('Введите название'); return; }
-  const draft = window.__qDraft || {};
-  const ids = Object.keys(draft);
-  if (!ids.length) { alert('Добавьте вопрос'); return; }
-  const questions = [];
-  for (const qid of ids) {
-    const q = draft[qid];
-    const text = (q.text || '').trim();
-    if (!text) { alert('Заполните вопросы'); return; }
-    let options = [];
-    if (q.type !== 'open') {
-      options = (q.options || []).map(o => o.trim()).filter(Boolean);
-      if (options.length < 2) { alert('Минимум 2 варианта: ' + text); return; }
-    }
-    questions.push({ id: qid, text, type: q.type, multi: !!q.multi, options });
+function renderQuestionEditor(builderId, q, qIdx) {
+  const block = document.createElement('div');
+  block.className = 'question-block';
+  block.innerHTML = `
+    <div class="row">
+      <input type="text" placeholder="Вопрос ${qIdx + 1}" value="${escapeHtml(q.text)}" data-role="qtext">
+      <select data-role="qtype">
+        <option value="closed" ${q.type === 'closed' ? 'selected' : ''}>С вариантами</option>
+        <option value="semi" ${q.type === 'semi' ? 'selected' : ''}>Варианты + свой</option>
+        <option value="open" ${q.type === 'open' ? 'selected' : ''}>Текстовый</option>
+      </select>
+      <label class="muted" style="display:flex;align-items:center;gap:4px;margin:0;white-space:nowrap" data-role="multiwrap"><input type="checkbox" data-role="qmulti" ${q.multi ? 'checked' : ''}> несколько</label>
+      <button class="danger sm" data-role="delq">✕</button>
+    </div>
+    <div class="options"></div>
+  `;
+  const qtext = block.querySelector('[data-role="qtext"]');
+  const qtype = block.querySelector('[data-role="qtype"]');
+  const qmulti = block.querySelector('[data-role="qmulti"]');
+  const multiwrap = block.querySelector('[data-role="multiwrap"]');
+  qtext.oninput = (e) => { q.text = e.target.value; };
+  qtype.onchange = (e) => {
+    q.type = e.target.value;
+    if (q.type !== 'closed') { q.multi = false; qmulti.checked = false; }
+    renderBuilders();
+  };
+  qmulti.onchange = (e) => { q.multi = e.target.checked; };
+  multiwrap.style.display = q.type === 'closed' ? '' : 'none';
+  block.querySelector('[data-role="delq"]').onclick = () => {
+    const b = state.builders.find(x => x.id === builderId);
+    if (b) { b.questions = b.questions.filter(x => x.id !== q.id); renderBuilders(); }
+  };
+  const optBox = block.querySelector('.options');
+  if (q.type !== 'open') {
+    q.options.forEach((opt, optIdx) => {
+      const orow = document.createElement('div');
+      orow.className = 'option-row';
+      orow.innerHTML = `<input type="text" placeholder="Вариант ${optIdx + 1}" value="${escapeHtml(opt)}"><button class="danger sm" data-role="delopt">✕</button>`;
+      orow.querySelector('input').oninput = (e) => { q.options[optIdx] = e.target.value; };
+      orow.querySelector('[data-role="delopt"]').onclick = () => {
+        if (q.options.length <= 2) { alert('Минимум 2 варианта'); return; }
+        q.options.splice(optIdx, 1); renderBuilders();
+      };
+      optBox.appendChild(orow);
+    });
+    const addBtn = document.createElement('button');
+    addBtn.className = 'secondary sm';
+    addBtn.textContent = '+ вариант';
+    addBtn.onclick = () => { q.options.push(''); renderBuilders(); };
+    optBox.appendChild(addBtn);
+  } else {
+    const hint = document.createElement('p');
+    hint.className = 'muted';
+    hint.textContent = 'Респондент вводит ответ вручную.';
+    optBox.appendChild(hint);
   }
-  const data = await SurveyAPI.fetchState();
-  const me = data.users.find(u => u.id === state.currentUser.id);
-  if (!me || me.banned) { alert('Аккаунт заблокирован'); return; }
-  data.surveys.push({ id: uid(), title, questions, ownerId: state.currentUser.id, ownerName: state.currentUser.name, createdAt: Date.now() });
-  await SurveyAPI.saveState(data);
-  window.__qDraft = {};
-  document.getElementById('surveyTitle').value = '';
-  renderQuestionsEditor();
-  refreshAll();
-  alert('Анкета сохранена и доступна на всех устройствах.');
+  return block;
+}
+
+function saveAllSurveys() {
+  const me = getCurrentUser();
+  if (!state.builders.length) { alert('Нет анкет для сохранения'); return; }
+  const data = loadData();
+  let saved = 0;
+  const errors = [];
+  state.builders.forEach((b, idx) => {
+    const title = (b.title || '').trim();
+    if (!title) { errors.push(`Анкета ${idx + 1}: нет названия`); return; }
+    if (!b.questions.length) { errors.push(`Анкета «${title}»: нет вопросов`); return; }
+    const questions = [];
+    let ok = true;
+    for (const q of b.questions) {
+      const text = (q.text || '').trim();
+      if (!text) { errors.push(`Анкета «${title}»: пустой вопрос`); ok = false; break; }
+      let options = [];
+      if (q.type !== 'open') {
+        options = (q.options || []).map(o => String(o || '').trim()).filter(Boolean);
+        if (options.length < 2) { errors.push(`Анкета «${title}»: минимум 2 варианта у «${text}»`); ok = false; break; }
+      }
+      questions.push({ id: q.id || 'q_' + uid(), text, type: q.type, multi: !!q.multi, options });
+    }
+    if (!ok) return;
+    data.surveys.push({
+      id: uid(),
+      title,
+      questions,
+      ownerId: me.id,
+      ownerName: me.name,
+      createdAt: Date.now()
+    });
+    saved++;
+  });
+  if (saved) {
+    saveData(data);
+    state.builders = [];
+    renderBuilders();
+    refreshAll();
+  }
+  if (errors.length) alert('Сохранено: ' + saved + '\nОшибки:\n' + errors.join('\n'));
+  else if (saved) alert('Сохранено анкет: ' + saved);
 }
 
 function renderSurveyList() {
   const box = document.getElementById('surveyList');
-  const mine = mySurveys();
+  if (!box) return;
+  const data = loadData();
+  const me = getCurrentUser();
+  const mine = data.surveys.filter(s => s.ownerId === me.id);
   if (!mine.length) { box.innerHTML = '<p class="muted">Нет анкет</p>'; return; }
   box.innerHTML = '';
   mine.forEach(s => {
     const div = document.createElement('div');
     div.className = 'list-item';
-    div.innerHTML = `<div><strong>${escapeHtml(s.title)}</strong><div class="muted">Вопросов: ${s.questions.length} | Ответов: ${getData().responses.filter(r => r.surveyId === s.id).length}</div></div><button class="danger" onclick="deleteSurvey('${s.id}')">Удалить</button>`;
+    div.innerHTML = `
+      <div class="info">
+        <strong>${escapeHtml(s.title)}</strong>
+        <div class="meta">Вопросов: ${s.questions.length} • Ответов: ${data.responses.filter(r => r.surveyId === s.id).length}</div>
+      </div>
+      <button class="danger sm" onclick="deleteSurvey('${s.id}')">Удалить</button>
+    `;
     box.appendChild(div);
   });
 }
 
 function renderAllSurveys() {
   const box = document.getElementById('allSurveyList');
-  const data = getData();
+  if (!box) return;
+  const data = loadData();
+  const me = getCurrentUser();
   if (!data.surveys.length) { box.innerHTML = '<p class="muted">Нет анкет</p>'; return; }
   box.innerHTML = '';
   data.surveys.forEach(s => {
-    const isMine = s.ownerId === state.currentUser.id;
+    const isMine = s.ownerId === me.id;
     const owner = data.users.find(u => u.id === s.ownerId);
     const ownerName = owner ? owner.name : (s.ownerName || 'Неизвестный');
     const isBanned = owner && owner.banned;
     const div = document.createElement('div');
     div.className = 'list-item';
-    div.innerHTML = `<div><strong>${escapeHtml(s.title)}</strong> <span class="badge ${isMine ? 'mine' : 'other'}">${isMine ? 'моя' : escapeHtml(ownerName) + (isBanned ? ' (бан)' : '')}</span><div class="muted">Вопросов: ${s.questions.length} | Ответов: ${data.responses.filter(r => r.surveyId === s.id).length}</div></div>${isMine ? `<button class="danger" onclick="deleteSurvey('${s.id}')">Удалить</button>` : ''}`;
+    div.innerHTML = `
+      <div class="info">
+        <strong>${escapeHtml(s.title)}</strong>
+        <span class="chip ${isMine ? 'mine' : 'other'}">${isMine ? 'моя' : escapeHtml(ownerName)}${isBanned ? ' (бан)' : ''}</span>
+        <div class="meta">Вопросов: ${s.questions.length} • Ответов: ${data.responses.filter(r => r.surveyId === s.id).length}</div>
+      </div>
+      ${isMine ? `<button class="danger sm" onclick="deleteSurvey('${s.id}')">Удалить</button>` : ''}
+    `;
     box.appendChild(div);
   });
 }
 
-async function deleteSurvey(id) {
-  if (!confirm('Удалить анкету?')) return;
-  const data = await SurveyAPI.fetchState();
+function deleteSurvey(id) {
+  if (!confirm('Удалить анкету и все ответы?')) return;
+  const data = loadData();
   data.surveys = data.surveys.filter(s => s.id !== id);
   data.responses = data.responses.filter(r => r.surveyId !== id);
-  await SurveyAPI.saveState(data);
+  saveData(data);
   refreshAll();
 }
 
@@ -525,61 +919,60 @@ function handleBotAvatar(e) {
   reader.onload = (ev) => {
     pendingBotAvatar = ev.target.result;
     const img = document.getElementById('botAvatarPreview');
-    img.src = pendingBotAvatar;
-    img.style.display = 'block';
+    const ph = document.getElementById('botAvatarPlaceholder');
+    if (img) { img.src = pendingBotAvatar; img.style.display = 'block'; }
+    if (ph) ph.style.display = 'none';
   };
   reader.readAsDataURL(file);
 }
 
-async function createBot() {
-  const name = document.getElementById('botName').value.trim();
-  if (!name) { alert('Введите имя'); return; }
-  const data = await SurveyAPI.fetchState();
-  const me = data.users.find(u => u.id === state.currentUser.id);
-  if (!me || me.banned) { alert('Аккаунт заблокирован'); return; }
-  data.bots.push({ id: uid(), name, avatar: pendingBotAvatar || '', ownerId: state.currentUser.id });
-  await SurveyAPI.saveState(data);
-  document.getElementById('botName').value = '';
-  document.getElementById('botAvatarInput').value = '';
-  document.getElementById('botAvatarPreview').src = '';
-  document.getElementById('botAvatarPreview').style.display = 'none';
+function createBot() {
+  const nameInput = document.getElementById('botName');
+  let name = (nameInput.value || '').trim();
+  if (!name) {
+    name = pick(FIRST_NAMES) + ' ' + pick(LAST_NAMES);
+  }
+  const me = getCurrentUser();
+  const data = loadData();
+  data.bots.push({
+    id: uid(),
+    name,
+    avatar: pendingBotAvatar || '',
+    ownerId: me.id,
+    style: pick(BOT_STYLES),
+    createdAt: Date.now()
+  });
+  saveData(data);
+  nameInput.value = '';
+  const img = document.getElementById('botAvatarPreview');
+  const ph = document.getElementById('botAvatarPlaceholder');
+  if (img) { img.src = ''; img.style.display = 'none'; }
+  if (ph) ph.style.display = 'block';
+  const fileInput = document.getElementById('botAvatarInput');
+  if (fileInput) fileInput.value = '';
   pendingBotAvatar = '';
   refreshAll();
 }
 
-function toggleBotSelection(id) {
-  if (state.selectedBotIds.has(id)) state.selectedBotIds.delete(id);
-  else state.selectedBotIds.add(id);
-  renderBotList();
-  updateSelectedBotsUI();
-}
-function clearBotSelection() { state.selectedBotIds.clear(); renderBotList(); updateSelectedBotsUI(); }
-
-function updateSelectedBotsUI() {
-  const bar = document.getElementById('botSendBar');
-  if (bar) bar.style.display = state.selectedBotIds.size > 0 ? 'block' : 'none';
-  const targetSel = document.getElementById('botTargetSurvey');
-  if (targetSel && state.currentUser) {
-    const data = getData();
-    targetSel.innerHTML = data.surveys.map(s => {
-      const owner = data.users.find(u => u.id === s.ownerId);
-      const ownerName = owner ? owner.name : (s.ownerName || '');
-      const isMine = s.ownerId === state.currentUser.id;
-      return `<option value="${s.id}">${escapeHtml(s.title)}${isMine ? ' — моя' : ' — ' + escapeHtml(ownerName)}</option>`;
-    }).join('');
-  }
-}
-
 function renderBotList() {
   const box = document.getElementById('botList');
-  const mine = myBots();
+  if (!box) return;
+  const data = loadData();
+  const me = getCurrentUser();
+  const mine = data.bots.filter(b => b.ownerId === me.id);
   if (!mine.length) { box.innerHTML = '<p class="muted">Нет ботов</p>'; updateSelectedBotsUI(); return; }
   box.innerHTML = '';
   mine.forEach(b => {
     const selected = state.selectedBotIds.has(b.id);
+    const src = b.avatar || DEFAULT_AVATAR;
     const div = document.createElement('div');
     div.className = 'bot-select-item' + (selected ? ' selected' : '');
-    div.innerHTML = `<div class="bot-check"></div><div class="avatar"><img src="${b.avatar || DEFAULT_AVATAR}" alt=""></div><strong style="flex:1">${escapeHtml(b.name)}</strong><button class="danger" style="padding:5px 10px;font-size:12px" onclick="event.stopPropagation();deleteBot('${b.id}')">Удалить</button>`;
+    div.innerHTML = `
+      <div class="bot-check"></div>
+      <div class="avatar"><img src="${src}" alt=""></div>
+      <strong style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(b.name)}</strong>
+      <button class="danger sm" onclick="event.stopPropagation();deleteBot('${b.id}')">Удалить</button>
+    `;
     div.querySelector('.bot-check').onclick = (e) => { e.stopPropagation(); toggleBotSelection(b.id); };
     div.querySelector('.avatar').onclick = () => toggleBotSelection(b.id);
     div.querySelector('strong').onclick = () => toggleBotSelection(b.id);
@@ -588,177 +981,275 @@ function renderBotList() {
   updateSelectedBotsUI();
 }
 
-async function deleteBot(id) {
-  const data = await SurveyAPI.fetchState();
+function toggleBotSelection(id) {
+  if (state.selectedBotIds.has(id)) state.selectedBotIds.delete(id);
+  else state.selectedBotIds.add(id);
+  renderBotList();
+}
+
+function selectAllBots() {
+  const data = loadData();
+  const me = getCurrentUser();
+  data.bots.filter(b => b.ownerId === me.id).forEach(b => state.selectedBotIds.add(b.id));
+  renderBotList();
+}
+
+function clearBotSelection() {
+  state.selectedBotIds.clear();
+  renderBotList();
+}
+
+function updateSelectedBotsUI() {
+  const badge = document.getElementById('selectedBotsCount');
+  const bar = document.getElementById('botSendBar');
+  if (badge) badge.textContent = state.selectedBotIds.size + ' выбрано';
+  if (bar) bar.style.display = state.selectedBotIds.size > 0 ? 'block' : 'none';
+  const sel = document.getElementById('botTargetSurvey');
+  if (sel) {
+    const data = loadData();
+    const me = getCurrentUser();
+    const curVal = sel.value;
+    sel.innerHTML = data.surveys.map(s => {
+      const owner = data.users.find(u => u.id === s.ownerId);
+      const ownerName = owner ? owner.name : (s.ownerName || '');
+      const isMine = s.ownerId === me.id;
+      return `<option value="${s.id}">${escapeHtml(s.title)}${isMine ? ' — моя' : ' — ' + escapeHtml(ownerName)}</option>`;
+    }).join('');
+    if (curVal && data.surveys.some(s => s.id === curVal)) sel.value = curVal;
+  }
+}
+
+function deleteBot(id) {
+  const data = loadData();
   data.bots = data.bots.filter(b => b.id !== id);
   data.responses = data.responses.filter(r => r.botId !== id);
   state.selectedBotIds.delete(id);
-  await SurveyAPI.saveState(data);
+  saveData(data);
   refreshAll();
 }
 
-function smartOpenAnswer(questionText) {
-  const q = questionText.toLowerCase();
-  const banks = {
-    like: ['Нравится удобство и простота использования.','Нравится скорость работы и продуманность.','Ценю качество и внимание к деталям.','Импонирует гибкость настроек.','Радует понятный интерфейс.'],
-    dislike: ['Не нравится, что приходится долго разбираться в мелочах.','Раздражает нестабильная работа.','Не хватает понятной инструкции.','Огорчает, что важные функции спрятаны глубоко.','Не устраивает отсутствие быстрой отмены.'],
-    suggest: ['Предложил бы добавить подсказки для новичков.','Хотелось бы наглядную статистику.','Советую упростить навигацию.','Стоит добавить сохранение черновиков.','Рекомендую сделать заметнее кнопку сохранения.'],
-    experience: ['Сталкивался с подобным раньше, опыт положительный.','Пользовался похожими системами, здесь аккуратнее.','Опыт есть, главное — стабильность.','Пробовал разные варианты, этот достойный.','Случалось работать с аналогами.'],
-    generic: ['В целом впечатление положительное.','Отвечаю по существу: всё логично.','Есть что улучшить, но основа хорошая.','Ответ простой: мне всё понятно и удобно.','Впечатления нормальные, без сложностей.']
-  };
-  let pool = banks.generic;
-  if (/нрав|любите|хорошо|плюс|преимуществ/.test(q) && !/не нрав|минус/.test(q)) pool = banks.like;
-  else if (/не нрав|минус|недостат|проблем/.test(q)) pool = banks.dislike;
-  else if (/предлож|идея|рекоменд|совет/.test(q)) pool = banks.suggest;
-  else if (/опыт|сталкивались|пользовались/.test(q)) pool = banks.experience;
-  return pool[Math.floor(Math.random() * pool.length)];
-}
-
-function generateAnswers(survey) {
-  const answers = {};
-  survey.questions.forEach(q => {
-    if (q.type === 'open') answers[q.id] = smartOpenAnswer(q.text);
-    else if (q.type === 'semi') {
-      const useOwn = Math.random() < 0.3;
-      if (useOwn) answers[q.id] = smartOpenAnswer(q.text);
-      else if (q.multi) { const count = 1 + Math.floor(Math.random() * Math.max(1, q.options.length - 1)); answers[q.id] = q.options.slice().sort(() => Math.random() - 0.5).slice(0, count); }
-      else answers[q.id] = q.options[Math.floor(Math.random() * q.options.length)];
-    } else {
-      if (q.multi) { const count = 1 + Math.floor(Math.random() * Math.max(1, q.options.length - 1)); answers[q.id] = q.options.slice().sort(() => Math.random() - 0.5).slice(0, count); }
-      else answers[q.id] = q.options[Math.floor(Math.random() * q.options.length)];
-    }
-  });
-  return answers;
-}
-
-async function runAllBotsMine() {
-  const data = await SurveyAPI.fetchState();
-  const bots = data.bots.filter(b => b.ownerId === state.currentUser.id);
-  if (!bots.length) { alert('Создайте ботов'); return; }
+function runAllBotsMine() {
+  const data = loadData();
+  const me = getCurrentUser();
+  const bots = data.bots.filter(b => b.ownerId === me.id);
+  if (!bots.length) { alert('Сначала создайте ботов'); return; }
   if (!data.surveys.length) { alert('Нет анкет'); return; }
   bots.forEach(bot => {
     data.surveys.forEach(survey => {
       const owner = data.users.find(u => u.id === survey.ownerId);
       if (owner && owner.banned) return;
-      data.responses.push({ id: uid(), surveyId: survey.id, botId: bot.id, botName: bot.name, avatar: bot.avatar || '', source: 'bot', answers: generateAnswers(survey), createdAt: Date.now() });
+      data.responses.push({
+        id: uid(),
+        surveyId: survey.id,
+        botId: bot.id,
+        botName: bot.name,
+        avatar: bot.avatar || '',
+        source: 'bot',
+        answers: generateAnswers(survey, bot),
+        createdAt: Date.now()
+      });
     });
   });
-  await SurveyAPI.saveState(data);
+  saveData(data);
   refreshAll();
-  alert('Боты прошли все анкеты!');
+  alert('Боты прошли все доступные анкеты!');
 }
 
-async function sendSelectedBotsToSurvey() {
-  const data = await SurveyAPI.fetchState();
+function sendSelectedBotsToSurvey() {
+  const data = loadData();
+  const me = getCurrentUser();
   if (!state.selectedBotIds.size) { alert('Выберите ботов'); return; }
   const surveyId = document.getElementById('botTargetSurvey').value;
   const survey = data.surveys.find(s => s.id === surveyId);
   if (!survey) { alert('Выберите анкету'); return; }
-  const bots = data.bots.filter(b => b.ownerId === state.currentUser.id && state.selectedBotIds.has(b.id));
+  const bots = data.bots.filter(b => b.ownerId === me.id && state.selectedBotIds.has(b.id));
+  if (!bots.length) { alert('Боты не найдены'); return; }
   bots.forEach(bot => {
-    data.responses.push({ id: uid(), surveyId: survey.id, botId: bot.id, botName: bot.name, avatar: bot.avatar || '', source: 'bot', answers: generateAnswers(survey), createdAt: Date.now() });
+    data.responses.push({
+      id: uid(),
+      surveyId: survey.id,
+      botId: bot.id,
+      botName: bot.name,
+      avatar: bot.avatar || '',
+      source: 'bot',
+      answers: generateAnswers(survey, bot),
+      createdAt: Date.now()
+    });
   });
-  await SurveyAPI.saveState(data);
+  saveData(data);
   refreshAll();
   alert(`Отправлено: ${bots.length} → «${survey.title}»`);
 }
 
 function refreshSelects() {
+  const data = loadData();
+  const me = getCurrentUser();
   const editSel = document.getElementById('editSurveySelect');
   const resSel = document.getElementById('resultSurveySelect');
-  if (!state.currentUser) return;
-  const data = getData();
-  editSel.innerHTML = mySurveys().map(s => `<option value="${s.id}">${escapeHtml(s.title)}</option>`).join('');
-  resSel.innerHTML = data.surveys.map(s => {
-    const isMine = s.ownerId === state.currentUser.id;
-    const owner = data.users.find(u => u.id === s.ownerId);
-    const ownerName = owner ? owner.name : (s.ownerName || '');
-    return `<option value="${s.id}">${escapeHtml(s.title)}${isMine ? ' — моя' : ' — ' + escapeHtml(ownerName)}</option>`;
-  }).join('');
+  if (editSel) {
+    const curEdit = editSel.value;
+    editSel.innerHTML = data.surveys.filter(s => s.ownerId === me.id).map(s => `<option value="${s.id}">${escapeHtml(s.title)}</option>`).join('');
+    if (curEdit && data.surveys.some(s => s.id === curEdit && s.ownerId === me.id)) editSel.value = curEdit;
+  }
+  if (resSel) {
+    const curRes = resSel.value;
+    resSel.innerHTML = data.surveys.map(s => {
+      const owner = data.users.find(u => u.id === s.ownerId);
+      const ownerName = owner ? owner.name : (s.ownerName || '');
+      const isMine = s.ownerId === me.id;
+      return `<option value="${s.id}">${escapeHtml(s.title)}${isMine ? ' — моя' : ' — ' + escapeHtml(ownerName)}</option>`;
+    }).join('');
+    if (curRes && data.surveys.some(s => s.id === curRes)) resSel.value = curRes;
+  }
   updateSelectedBotsUI();
   renderResponsesEdit();
   renderResults();
 }
 
+function formatAnswer(a) {
+  if (Array.isArray(a)) return a.join(', ');
+  return a || '—';
+}
+
 function renderResponsesEdit() {
-  const sId = document.getElementById('editSurveySelect').value;
   const box = document.getElementById('responsesEditBox');
-  const data = getData();
+  if (!box) return;
+  const data = loadData();
+  const me = getCurrentUser();
+  const sel = document.getElementById('editSurveySelect');
+  const sId = sel ? sel.value : '';
   const survey = data.surveys.find(s => s.id === sId);
   if (!survey) { box.innerHTML = '<p class="muted">Выберите анкету</p>'; return; }
-  if (survey.ownerId !== state.currentUser.id) { box.innerHTML = '<p class="muted">Только свои анкеты</p>'; return; }
+  if (survey.ownerId !== me.id) { box.innerHTML = '<p class="muted">Только свои анкеты</p>'; return; }
   const responses = data.responses.filter(r => r.surveyId === sId);
   if (!responses.length) { box.innerHTML = '<p class="muted">Нет ответов</p>'; return; }
-  box.innerHTML = '';
+  box.innerHTML = '<div class="answers-compact"></div>';
+  const grid = box.querySelector('.answers-compact');
   responses.slice().reverse().forEach(r => {
-    const div = document.createElement('div');
-    div.className = 'answer-edit';
+    const card = document.createElement('div');
+    card.className = 'answer-card';
     const src = r.avatar || DEFAULT_AVATAR;
-    div.innerHTML = `<div class="flex-between" style="margin-bottom:8px"><div class="bot-row"><div class="avatar"><img src="${src}" alt=""></div><div><strong>${escapeHtml(r.botName)}</strong><div class="muted">${new Date(r.createdAt).toLocaleString()}</div></div></div><div class="row" style="margin:0"><button class="secondary" data-role="save">Сохранить</button><button class="danger" data-role="del">Удалить</button></div></div><div class="edit-questions"></div>`;
-    const qBox = div.querySelector('.edit-questions');
+    const date = new Date(r.createdAt);
+    const dateStr = date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' ' + date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    card.innerHTML = `
+      <div class="answer-card-head">
+        <div class="avatar" style="width:28px;height:28px"><img src="${src}" alt=""></div>
+        <div class="name">${escapeHtml(r.botName)}</div>
+        <div class="date">${dateStr}</div>
+      </div>
+      <div class="answer-card-body"></div>
+      <div class="answer-card-actions">
+        <button class="secondary sm" data-role="edit">Изменить</button>
+        <button class="danger sm" data-role="del">Удалить</button>
+      </div>
+    `;
+    const body = card.querySelector('.answer-card-body');
     survey.questions.forEach((q, idx) => {
-      const block = document.createElement('div');
-      block.className = 'question-block';
-      const cur = r.answers[q.id];
-      let inner = `<div><strong>${idx + 1}. ${escapeHtml(q.text)}</strong></div>`;
-      if (q.type === 'open') inner += `<input type="text" data-qid="${q.id}" data-type="open" value="${escapeHtml(cur || '')}" style="width:100%;margin-top:6px">`;
-      else if (q.type === 'semi') {
-        const curArr = Array.isArray(cur) ? cur : (cur ? [cur] : []);
-        if (q.multi) q.options.forEach(o => { inner += `<label><input type="checkbox" value="${escapeHtml(o)}" data-qid="${q.id}" data-type="semi-multi" ${curArr.includes(o) ? 'checked' : ''}> ${escapeHtml(o)}</label>`; });
-        else q.options.forEach(o => { inner += `<label><input type="radio" name="e_${r.id}_${q.id}" value="${escapeHtml(o)}" data-qid="${q.id}" data-type="semi-single" ${curArr.includes(o) ? 'checked' : ''}> ${escapeHtml(o)}</label>`; });
-        const ownVal = curArr.find(v => !q.options.includes(v)) || '';
-        inner += `<input type="text" data-qid="${q.id}" data-type="semi-own" value="${escapeHtml(ownVal)}" placeholder="Свой вариант" style="width:100%;margin-top:6px">`;
-      } else {
-        const curArr = Array.isArray(cur) ? cur : (cur ? [cur] : []);
-        if (q.multi) q.options.forEach(o => { inner += `<label><input type="checkbox" value="${escapeHtml(o)}" data-qid="${q.id}" data-type="closed-multi" ${curArr.includes(o) ? 'checked' : ''}> ${escapeHtml(o)}</label>`; });
-        else q.options.forEach(o => { inner += `<label><input type="radio" name="e_${r.id}_${q.id}" value="${escapeHtml(o)}" data-qid="${q.id}" data-type="closed-single" ${curArr.includes(o) ? 'checked' : ''}> ${escapeHtml(o)}</label>`; });
-      }
-      block.innerHTML = inner;
-      qBox.appendChild(block);
+      const item = document.createElement('div');
+      item.className = 'answer-item';
+      item.innerHTML = `<div class="q">${idx + 1}. ${escapeHtml(q.text)}</div><div class="a">${escapeHtml(formatAnswer(r.answers[q.id]))}</div>`;
+      body.appendChild(item);
     });
-    div.querySelector('[data-role="save"]').onclick = () => saveEditedResponse(r.id, survey, div);
-    div.querySelector('[data-role="del"]').onclick = () => deleteResponse(r.id);
-    box.appendChild(div);
+    card.querySelector('[data-role="del"]').onclick = () => {
+      if (!confirm('Удалить ответ?')) return;
+      const d = loadData();
+      d.responses = d.responses.filter(x => x.id !== r.id);
+      saveData(d);
+      refreshAll();
+    };
+    card.querySelector('[data-role="edit"]').onclick = () => openEditResponse(r.id);
+    grid.appendChild(card);
   });
 }
 
-function collectAnswers(survey, container) {
-  const answers = {};
-  survey.questions.forEach(q => {
-    if (q.type === 'open') { const el = container.querySelector(`input[data-qid="${q.id}"][data-type="open"]`); answers[q.id] = el ? el.value.trim() : ''; }
-    else if (q.type === 'semi') {
-      const own = container.querySelector(`input[data-qid="${q.id}"][data-type="semi-own"]`);
-      const ownVal = own ? own.value.trim() : '';
-      if (q.multi) { const els = container.querySelectorAll(`input[data-qid="${q.id}"][data-type="semi-multi"]:checked`); const arr = Array.from(els).map(e => e.value); if (ownVal) arr.push(ownVal); answers[q.id] = arr; }
-      else { const el = container.querySelector(`input[data-qid="${q.id}"][data-type="semi-single"]:checked`); answers[q.id] = ownVal || (el ? el.value : ''); }
-    } else {
-      if (q.multi) { const els = container.querySelectorAll(`input[data-qid="${q.id}"][data-type="closed-multi"]:checked`); answers[q.id] = Array.from(els).map(e => e.value); }
-      else { const el = container.querySelector(`input[data-qid="${q.id}"][data-type="closed-single"]:checked`); answers[q.id] = el ? el.value : ''; }
-    }
-  });
-  return answers;
-}
-
-async function saveEditedResponse(id, survey, container) {
-  const data = await SurveyAPI.fetchState();
-  const r = data.responses.find(x => x.id === id);
+function openEditResponse(responseId) {
+  const data = loadData();
+  const r = data.responses.find(x => x.id === responseId);
   if (!r) return;
-  r.answers = collectAnswers(survey, container);
-  await SurveyAPI.saveState(data);
-  renderResults();
-  alert('Сохранено');
-}
-
-async function deleteResponse(id) {
-  if (!confirm('Удалить ответ?')) return;
-  const data = await SurveyAPI.fetchState();
-  data.responses = data.responses.filter(r => r.id !== id);
-  await SurveyAPI.saveState(data);
-  refreshAll();
+  const survey = data.surveys.find(s => s.id === r.surveyId);
+  if (!survey) return;
+  const container = document.createElement('div');
+  container.style.cssText = 'position:fixed;inset:0;background:rgba(32,33,36,0.5);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px;';
+  const modal = document.createElement('div');
+  modal.style.cssText = 'background:#fff;border-radius:8px;padding:20px;max-width:600px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 24px 38px rgba(60,64,67,0.3);';
+  let inner = `<h3 style="margin:0 0 16px;font-size:16px;font-weight:500;color:#202124">Редактирование ответа</h3>`;
+  survey.questions.forEach((q, idx) => {
+    inner += `<div class="question-block" data-editqid="${q.id}" data-type="${q.type}" data-multi="${q.multi ? 1 : 0}">`;
+    inner += `<div style="font-weight:500;margin-bottom:8px;font-size:13px">${idx + 1}. ${escapeHtml(q.text)}</div>`;
+    const cur = r.answers[q.id];
+    if (q.type === 'open') {
+      inner += `<input type="text" data-qid="${q.id}" data-etype="open" value="${escapeHtml(cur || '')}" style="margin:0">`;
+    } else if (q.type === 'semi') {
+      const curArr = Array.isArray(cur) ? cur : (cur ? [cur] : []);
+      if (q.multi) {
+        q.options.forEach(o => {
+          inner += `<label style="display:flex;align-items:center;gap:8px;padding:6px 0"><input type="checkbox" value="${escapeHtml(o)}" data-qid="${q.id}" data-etype="semi-multi" ${curArr.includes(o) ? 'checked' : ''}> ${escapeHtml(o)}</label>`;
+        });
+      } else {
+        q.options.forEach(o => {
+          inner += `<label style="display:flex;align-items:center;gap:8px;padding:6px 0"><input type="radio" name="er_${r.id}_${q.id}" value="${escapeHtml(o)}" data-qid="${q.id}" data-etype="semi-single" ${curArr.includes(o) ? 'checked' : ''}> ${escapeHtml(o)}</label>`;
+        });
+      }
+      const ownVal = curArr.find(v => !q.options.includes(v)) || '';
+      inner += `<input type="text" data-qid="${q.id}" data-etype="semi-own" value="${escapeHtml(ownVal)}" placeholder="Свой вариант" style="margin-top:8px;margin-bottom:0">`;
+    } else {
+      const curArr = Array.isArray(cur) ? cur : (cur ? [cur] : []);
+      if (q.multi) {
+        q.options.forEach(o => {
+          inner += `<label style="display:flex;align-items:center;gap:8px;padding:6px 0"><input type="checkbox" value="${escapeHtml(o)}" data-qid="${q.id}" data-etype="closed-multi" ${curArr.includes(o) ? 'checked' : ''}> ${escapeHtml(o)}</label>`;
+        });
+      } else {
+        q.options.forEach(o => {
+          inner += `<label style="display:flex;align-items:center;gap:8px;padding:6px 0"><input type="radio" name="er_${r.id}_${q.id}" value="${escapeHtml(o)}" data-qid="${q.id}" data-etype="closed-single" ${curArr.includes(o) ? 'checked' : ''}> ${escapeHtml(o)}</label>`;
+        });
+      }
+    }
+    inner += '</div>';
+  });
+  inner += `<div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end"><button class="secondary" data-role="cancel">Отмена</button><button data-role="save">Сохранить</button></div>`;
+  modal.innerHTML = inner;
+  container.appendChild(modal);
+  document.body.appendChild(container);
+  modal.querySelector('[data-role="cancel"]').onclick = () => document.body.removeChild(container);
+  modal.querySelector('[data-role="save"]').onclick = () => {
+    const answers = {};
+    survey.questions.forEach(q => {
+      if (q.type === 'open') {
+        const el = modal.querySelector(`input[data-qid="${q.id}"][data-etype="open"]`);
+        answers[q.id] = el ? el.value.trim() : '';
+      } else if (q.type === 'semi') {
+        const own = modal.querySelector(`input[data-qid="${q.id}"][data-etype="semi-own"]`);
+        const ownVal = own ? own.value.trim() : '';
+        if (q.multi) {
+          const els = modal.querySelectorAll(`input[data-qid="${q.id}"][data-etype="semi-multi"]:checked`);
+          const arr = Array.from(els).map(e => e.value);
+          if (ownVal) arr.push(ownVal);
+          answers[q.id] = arr;
+        } else {
+          const el = modal.querySelector(`input[data-qid="${q.id}"][data-etype="semi-single"]:checked`);
+          answers[q.id] = ownVal || (el ? el.value : '');
+        }
+      } else {
+        if (q.multi) {
+          const els = modal.querySelectorAll(`input[data-qid="${q.id}"][data-etype="closed-multi"]:checked`);
+          answers[q.id] = Array.from(els).map(e => e.value);
+        } else {
+          const el = modal.querySelector(`input[data-qid="${q.id}"][data-etype="closed-single"]:checked`);
+          answers[q.id] = el ? el.value : '';
+        }
+      }
+    });
+    const d = loadData();
+    const target = d.responses.find(x => x.id === responseId);
+    if (target) target.answers = answers;
+    saveData(d);
+    document.body.removeChild(container);
+    refreshAll();
+  };
 }
 
 function smartColors(labels, values) {
-  const palettes = [['#6366f1','#818cf8','#a5b4fc','#c7d2fe','#e0e7ff'],['#8b5cf6','#a78bfa','#c4b5fd','#ddd6fe','#ede9fe'],['#ec4899','#f472b6','#f9a8d4','#fbcfe8','#fce7f3'],['#10b981','#34d399','#6ee7b7','#a7f3d0','#d1fae5'],['#f59e0b','#fbbf24','#fcd34d','#fde68a','#fef3c7']];
+  const palettes = [['#1a73e8','#4285f4','#669df6','#8ab4f8','#aecbfa'],['#34a853','#5bb974','#7bd389','#a8e6b3','#c6f0cd'],['#ea4335','#f28b82','#f6aea9','#fbc9c6','#fde3e1'],['#fbbc04','#fdd663','#fbe38a','#fcefb8','#fef7e0'],['#9334e6','#b06fe9','#c99bec','#ddbdf2','#eee1f8']];
   const max = Math.max(...values, 1);
   return labels.map((_, i) => {
     const intensity = Math.max(0.35, Math.min(1, (values[i] || 0) / max));
@@ -766,44 +1257,91 @@ function smartColors(labels, values) {
     return palette[Math.min(palette.length - 1, Math.floor((1 - intensity) * (palette.length - 1)))];
   });
 }
-function formatAnswer(a) { if (Array.isArray(a)) return a.join(', '); return a || '—'; }
-function truncate(s, m) { if (!s) return ''; return s.length > m ? s.slice(0, m - 1) + '…' : s; }
+
+function truncate(s, m) { if (!s) return ''; s = String(s); return s.length > m ? s.slice(0, m - 1) + '…' : s; }
 
 function renderResults() {
   const sId = document.getElementById('resultSurveySelect').value;
-  const data = getData();
+  const data = loadData();
   const survey = data.surveys.find(s => s.id === sId);
   const summaryBox = document.getElementById('resultSummary');
   const container = document.getElementById('resultsContainer');
-  state.charts.forEach(c => c.destroy());
+  state.charts.forEach(c => { try { c.destroy(); } catch (e) {} });
   state.charts = [];
   if (!survey) { summaryBox.innerHTML = ''; container.innerHTML = '<p class="muted">Выберите анкету</p>'; return; }
   const responses = data.responses.filter(r => r.surveyId === sId);
   const owner = data.users.find(u => u.id === survey.ownerId);
-  summaryBox.innerHTML = `<div class="summary-card"><div class="label">Ответов</div><div class="value">${responses.length}</div></div><div class="summary-card"><div class="label">Вопросов</div><div class="value">${survey.questions.length}</div></div><div class="summary-card"><div class="label">Автор</div><div class="value" style="font-size:16px">${escapeHtml(owner ? owner.name : (survey.ownerName || '—'))}</div></div>`;
-  if (!responses.length) { container.innerHTML = '<p class="muted">Нет ответов</p>'; return; }
+  summaryBox.innerHTML = `
+    <div class="summary-card"><div class="label">Ответов</div><div class="value">${responses.length}</div></div>
+    <div class="summary-card"><div class="label">Вопросов</div><div class="value">${survey.questions.length}</div></div>
+    <div class="summary-card"><div class="label">Автор</div><div class="value" style="font-size:15px;font-weight:500">${escapeHtml(owner ? owner.name : (survey.ownerName || '—'))}</div></div>
+  `;
+  if (!responses.length) { container.innerHTML = '<p class="muted">Нет ответов по этой анкете</p>'; return; }
   container.innerHTML = '';
   const chartType = document.getElementById('chartType').value;
   const isCircular = chartType === 'doughnut' || chartType === 'pie' || chartType === 'polarArea';
   survey.questions.forEach((q, idx) => {
     const block = document.createElement('div');
     block.className = 'result-block';
-    block.innerHTML = `<div class="result-header"><div class="qnum">${idx + 1}</div><h3>${escapeHtml(q.text)}</h3></div><div class="result-body"><div class="chart-wrap"><div class="chart-canvas-wrap"><canvas></canvas></div></div><div class="answers-wrap"><div class="answers-list"></div></div></div>`;
+    block.innerHTML = `
+      <div class="result-header">
+        <div class="qnum">${idx + 1}</div>
+        <h3>${escapeHtml(q.text)}</h3>
+        <span class="qbadge">${responses.length} отв.</span>
+      </div>
+      <div class="result-body">
+        <div class="chart-wrap"><div class="chart-canvas-wrap"><canvas></canvas></div></div>
+        <div class="answers-wrap"><div class="answers-title">Ответы</div><div class="answers-list"></div></div>
+      </div>
+    `;
     container.appendChild(block);
     const counts = {};
-    responses.forEach(r => { const a = r.answers[q.id]; if (Array.isArray(a)) a.forEach(v => counts[v] = (counts[v] || 0) + 1); else if (a) counts[a] = (counts[a] || 0) + 1; });
+    responses.forEach(r => {
+      const a = r.answers[q.id];
+      if (Array.isArray(a)) a.forEach(v => { if (v) counts[v] = (counts[v] || 0) + 1; });
+      else if (a) counts[a] = (counts[a] || 0) + 1;
+    });
     let labels, values;
-    if (q.type === 'open' || q.type === 'semi') { const arr = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8); labels = arr.map(x => truncate(x[0], 24)); values = arr.map(x => x[1]); }
-    else { labels = q.options.map(o => truncate(o, 24)); values = q.options.map(l => counts[l] || 0); }
+    if (q.type === 'open' || q.type === 'semi') {
+      const arr = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+      labels = arr.map(x => truncate(x[0], 22));
+      values = arr.map(x => x[1]);
+    } else {
+      labels = q.options.map(o => truncate(o, 22));
+      values = q.options.map(l => counts[l] || 0);
+    }
     const canvas = block.querySelector('canvas');
     if (!labels.length || values.every(v => v === 0)) {
-      block.querySelector('.chart-canvas-wrap').innerHTML = '<div class="muted" style="text-align:center;padding:30px">Нет данных</div>';
+      block.querySelector('.chart-canvas-wrap').innerHTML = '<div class="empty-chart">Нет данных</div>';
     } else {
       const ctx = canvas.getContext('2d');
       const chart = new Chart(ctx, {
         type: chartType === 'horizontalBar' ? 'bar' : chartType,
-        data: { labels, datasets: [{ label: 'Количество', data: values, backgroundColor: smartColors(labels, values), borderColor: isCircular ? '#fff' : 'transparent', borderWidth: isCircular ? 3 : 0, borderRadius: isCircular ? 0 : 6, maxBarThickness: 44 }] },
-        options: { responsive: true, maintainAspectRatio: false, indexAxis: chartType === 'horizontalBar' ? 'y' : 'x', plugins: { legend: { display: isCircular, position: 'bottom', labels: { font: { size: 11 } } } }, scales: isCircular ? {} : { y: { beginAtZero: true, ticks: { precision: 0 } }, x: { grid: { display: false } } } }
+        data: {
+          labels,
+          datasets: [{
+            label: 'Количество',
+            data: values,
+            backgroundColor: smartColors(labels, values),
+            borderColor: isCircular ? '#fff' : 'transparent',
+            borderWidth: isCircular ? 2 : 0,
+            borderRadius: isCircular ? 0 : 4,
+            maxBarThickness: 40
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          indexAxis: chartType === 'horizontalBar' ? 'y' : 'x',
+          plugins: {
+            legend: { display: isCircular, position: 'bottom', labels: { font: { size: 11, family: 'Roboto, Arial' }, boxWidth: 10, boxHeight: 10, usePointStyle: true } },
+            tooltip: { backgroundColor: 'rgba(32,33,36,0.9)', padding: 10, cornerRadius: 6, titleFont: { size: 12 }, bodyFont: { size: 12 } }
+          },
+          scales: isCircular ? {} : {
+            y: { beginAtZero: true, ticks: { precision: 0, font: { size: 10 } }, grid: { color: '#e8eaed' } },
+            x: { grid: { display: false }, ticks: { font: { size: 10 }, autoSkip: true, maxRotation: 45, minRotation: 0 } }
+          }
+        }
       });
       state.charts.push(chart);
     }
@@ -811,14 +1349,20 @@ function renderResults() {
     responses.slice().reverse().forEach(r => {
       const row = document.createElement('div');
       row.className = 'answer-row';
-      row.innerHTML = `<div class="avatar"><img src="${r.avatar || DEFAULT_AVATAR}" alt=""></div><div class="answer-content"><div class="q">${escapeHtml(r.botName)}</div><div class="a">${escapeHtml(formatAnswer(r.answers[q.id]))}</div></div>`;
+      const src = r.avatar || DEFAULT_AVATAR;
+      row.innerHTML = `
+        <div class="avatar" style="width:28px;height:28px"><img src="${src}" alt=""></div>
+        <div class="answer-content">
+          <div class="q">${escapeHtml(r.botName)}</div>
+          <div class="a">${escapeHtml(formatAnswer(r.answers[q.id]))}</div>
+        </div>
+      `;
       ansList.appendChild(row);
     });
   });
 }
 
 function switchTab(tab) {
-  currentTab = tab;
   ['surveys', 'allSurveys', 'bots', 'responses', 'results'].forEach(t => {
     const el = document.getElementById('tab-' + t);
     if (!el) return;
@@ -829,17 +1373,10 @@ function switchTab(tab) {
   if (tab === 'responses') renderResponsesEdit();
   if (tab === 'bots') { renderBotList(); updateSelectedBotsUI(); }
   if (tab === 'allSurveys') renderAllSurveys();
+  if (tab === 'surveys') renderSurveyList();
 }
 
 function refreshAll() {
-  if (!state.currentUser) return;
-  const data = getData();
-  const fresh = data.users.find(u => u.id === state.currentUser.id);
-  if (fresh) {
-    state.currentUser = fresh;
-    if (fresh.banned) { alert('Аккаунт заблокирован'); logout(); return; }
-  }
-  renderUserChip();
   renderSurveyList();
   renderAllSurveys();
   renderBotList();
@@ -847,28 +1384,31 @@ function refreshAll() {
   updateStats();
 }
 
-document.getElementById('burgerBtn').onclick = (e) => { e.stopPropagation(); document.getElementById('burgerMenu').classList.toggle('open'); };
+const burgerBtn = document.getElementById('burgerBtn');
+const burgerMenu = document.getElementById('burgerMenu');
+if (burgerBtn) burgerBtn.onclick = (e) => { e.stopPropagation(); burgerMenu.classList.toggle('open'); };
 document.addEventListener('click', (e) => {
-  const menu = document.getElementById('burgerMenu');
-  const btn = document.getElementById('burgerBtn');
-  if (menu && !menu.contains(e.target) && e.target !== btn) menu.classList.remove('open');
+  if (burgerMenu && !burgerMenu.contains(e.target) && e.target !== burgerBtn) burgerMenu.classList.remove('open');
 });
 document.querySelectorAll('.menu button').forEach(b => {
-  b.onclick = () => { if (b.dataset.tab) switchTab(b.dataset.tab); document.getElementById('burgerMenu').classList.remove('open'); };
+  b.onclick = () => {
+    if (b.dataset.tab) switchTab(b.dataset.tab);
+    if (burgerMenu) burgerMenu.classList.remove('open');
+  };
 });
 
-SurveyAPI.onChange((data, reason) => {
-  if (reason === 'fetch' && state.currentUser) {
-    const me = data.users.find(u => u.id === state.currentUser.id);
-    if (me && me.banned) { alert('Аккаунт заблокирован'); logout(); return; }
-    refreshAll();
-  }
-});
+function syncFromStorage() {
+  refreshAll();
+}
 
-SurveyAPI.init().then(() => {
-  initAuth();
-  setInterval(() => { if (state.currentUser) refreshAll(); }, 2000);
-});
+window.addEventListener('storage', (e) => { if (e.key === DATA_KEY) syncFromStorage(); });
+if (channel) channel.onmessage = (e) => { if (e.data && e.data.type === 'update') syncFromStorage(); };
+setInterval(syncFromStorage, 1500);
+window.addEventListener('focus', syncFromStorage);
+
+getCurrentUser();
+addSurveyBuilder();
+refreshAll();
 </script>
 </body>
 </html>
