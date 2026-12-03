@@ -1,478 +1,929 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Админ-панель</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<style>
-  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    margin: 0;
-    font-family: Roboto, Arial, sans-serif;
-    background: #f1f3f4;
-    color: #202124;
-    min-height: 100vh;
-    font-size: 14px;
-  }
-  header {
-    background: #fff;
-    border-bottom: 1px solid #dadce0;
-    padding: 0 16px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    height: 56px;
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    gap: 8px;
-  }
-  header h1 { margin: 0; font-size: 17px; font-weight: 500; }
-  .header-right { display: flex; align-items: center; gap: 8px; }
-  .burger {
-    background: transparent;
-    border: none;
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-    cursor: pointer;
-    font-size: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    color: #5f6368;
-    margin: 0;
-  }
-  .burger:hover { background: #f1f3f4; }
-  .menu {
-    position: absolute;
-    top: 56px;
-    right: 16px;
-    background: #fff;
-    border-radius: 8px;
-    box-shadow: 0 2px 10px rgba(60,64,67,0.2), 0 4px 20px rgba(60,64,67,0.15);
-    padding: 6px 0;
-    min-width: 200px;
-    z-index: 100;
-    display: none;
-  }
-  .menu.open { display: block; }
-  .menu button {
-    display: block;
-    width: 100%;
-    text-align: left;
-    background: transparent;
-    color: #3c4043;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 0;
-    font-size: 14px;
-    font-weight: 400;
-    cursor: pointer;
-    margin: 0;
-  }
-  .menu button:hover { background: #f1f3f4; color: #202124; }
-  .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
-  .card {
-    background: #fff;
-    border-radius: 8px;
-    padding: 20px;
-    margin-bottom: 16px;
-    border: 1px solid #dadce0;
-  }
-  .card h2 { margin: 0 0 16px; font-size: 16px; font-weight: 500; color: #202124; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
-  .card h2 .badge { background: #e8f0fe; color: #1967d2; padding: 2px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; }
-  .muted { color: #5f6368; }
-  input, select, button, textarea {
-    font-family: inherit;
-    font-size: 14px;
-    padding: 9px 12px;
-    border-radius: 4px;
-    border: 1px solid #dadce0;
-    outline: none;
-    background: #fff;
-    color: #202124;
-  }
-  input:focus, select:focus, textarea:focus { border-color: #1a73e8; box-shadow: 0 0 0 1px #1a73e8; }
-  button {
-    background: #1a73e8;
-    color: #fff;
-    border: none;
-    cursor: pointer;
-    font-weight: 500;
-    padding: 9px 20px;
-    border-radius: 4px;
-    font-size: 14px;
-  }
-  button:hover { background: #1557b0; }
-  button.secondary { background: #fff; color: #1a73e8; border: 1px solid #dadce0; }
-  button.secondary:hover { background: #f8f9fa; }
-  button.danger { background: #fff; color: #d93025; border: 1px solid #dadce0; }
-  button.danger:hover { background: #fce8e6; }
-  button.sm { padding: 6px 12px; font-size: 12px; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
-  .row input[type="text"] { flex: 1; min-width: 140px; margin: 0; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
-  .question-block {
-    border: 1px solid #dadce0;
-    border-radius: 8px;
-    padding: 12px;
-    margin-bottom: 12px;
-    background: #f8f9fa;
-  }
-  .question-block .row { margin-bottom: 8px; }
-  .question-block .row input { margin: 0; }
-  .option-row { display: flex; gap: 6px; margin-bottom: 6px; align-items: center; }
-  .option-row input { flex: 1; margin: 0; }
-  .option-row button { padding: 6px 10px; font-size: 12px; }
-  .list-item {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 12px;
-    border-bottom: 1px solid #e8eaed;
-    gap: 10px;
-    flex-wrap: wrap;
-  }
-  .list-item:last-child { border-bottom: none; }
-  .list-item .info { flex: 1; min-width: 0; }
-  .list-item .info strong { font-weight: 500; color: #202124; font-size: 14px; }
-  .list-item .info .meta { color: #5f6368; font-size: 12px; margin-top: 2px; }
-  .avatar {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: #f1f3f4;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-    color: #5f6368;
-    font-weight: 500;
-    font-size: 14px;
-  }
-  .avatar img { width: 100%; height: 100%; object-fit: cover; }
-  .profile-preview {
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: #f1f3f4;
-    overflow: hidden;
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 2px solid #dadce0;
-    color: #5f6368;
-    font-weight: 500;
-  }
-  .profile-preview img { width: 100%; height: 100%; object-fit: cover; }
-  .photo-btn {
-    background: #e8f0fe;
-    color: #1a73e8;
-    font-size: 13px;
-    padding: 8px 16px;
-    border-radius: 4px;
-    cursor: pointer;
-    border: none;
-    display: inline-block;
-    font-weight: 500;
-  }
-  .photo-btn:hover { background: #d2e3fc; }
-  .results-toolbar {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    align-items: center;
-    margin-bottom: 16px;
-    padding: 12px;
-    background: #f8f9fa;
-    border-radius: 8px;
-    border: 1px solid #e8eaed;
-  }
-  .results-toolbar .field { flex: 1; min-width: 180px; }
-  .results-toolbar label { font-size: 12px; font-weight: 500; color: #5f6368; display: block; margin-bottom: 4px; }
-  .results-toolbar select { width: 100%; margin: 0; }
-  .results-summary-bar { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
-  .summary-card {
-    flex: 1;
-    min-width: 130px;
-    background: #fff;
-    border-radius: 8px;
-    padding: 14px 16px;
-    border: 1px solid #dadce0;
-  }
-  .summary-card .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #5f6368; font-weight: 500; margin-bottom: 4px; }
-  .summary-card .value { font-size: 22px; font-weight: 400; color: #202124; line-height: 1.1; }
-  .result-block {
-    border: 1px solid #dadce0;
-    border-radius: 8px;
-    margin-bottom: 16px;
-    background: #fff;
-    overflow: hidden;
-  }
-  .result-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    padding: 12px 16px;
-    background: #f8f9fa;
-    border-bottom: 1px solid #e8eaed;
-    flex-wrap: wrap;
-  }
-  .result-header h3 { margin: 0; font-size: 14px; font-weight: 500; flex: 1; min-width: 0; color: #202124; word-break: break-word; }
-  .result-header .qnum {
-    background: #e8f0fe;
-    color: #1967d2;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 12px;
-    font-weight: 500;
-    flex-shrink: 0;
-  }
-  .result-header .qbadge { color: #5f6368; font-size: 12px; flex-shrink: 0; }
-  .result-body { display: grid; grid-template-columns: 1.2fr 1fr; gap: 0; }
-  @media (max-width: 760px) { .result-body { grid-template-columns: 1fr; } }
-  .chart-wrap { padding: 16px; border-right: 1px solid #e8eaed; min-width: 0; }
-  @media (max-width: 760px) { .chart-wrap { border-right: none; border-bottom: 1px solid #e8eaed; } }
-  .chart-canvas-wrap { position: relative; width: 100%; height: 240px; min-height: 240px; }
-  @media (max-width: 640px) { .chart-canvas-wrap { height: 200px; min-height: 200px; } }
-  .chart-canvas-wrap canvas { display: block; width: 100% !important; height: 100% !important; }
-  .answers-wrap { padding: 16px; min-width: 0; }
-  .answers-wrap .answers-title { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #5f6368; font-weight: 500; margin-bottom: 8px; }
-  .answers-list { max-height: 240px; overflow-y: auto; padding-right: 4px; }
-  @media (max-width: 640px) { .answers-list { max-height: 200px; } }
-  .answers-list::-webkit-scrollbar { width: 6px; }
-  .answers-list::-webkit-scrollbar-thumb { background: #dadce0; border-radius: 3px; }
-  .answer-row { display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; border-bottom: 1px solid #f1f3f4; }
-  .answer-row:last-child { border-bottom: none; }
-  .answer-content { flex: 1; min-width: 0; }
-  .answer-content .q { font-size: 12px; color: #5f6368; font-weight: 500; margin-bottom: 2px; }
-  .answer-content .a { font-size: 13px; color: #202124; word-break: break-word; }
-  .empty-chart { display: flex; align-items: center; justify-content: center; height: 100%; color: #9aa0a6; font-size: 13px; }
-  .bot-select-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 10px 12px;
-    border-bottom: 1px solid #e8eaed;
-    cursor: pointer;
-  }
-  .bot-select-item:hover { background: #f8f9fa; }
-  .bot-select-item:last-child { border-bottom: none; }
-  .bot-select-item.selected { background: #e8f0fe; }
-  .bot-check {
-    width: 20px;
-    height: 20px;
-    border-radius: 4px;
-    border: 2px solid #dadce0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    background: #fff;
-  }
-  .bot-select-item.selected .bot-check { background: #1a73e8; border-color: #1a73e8; }
-  .bot-select-item.selected .bot-check::after { content: '✓'; color: #fff; font-size: 13px; font-weight: 700; }
-  .bot-send-bar {
-    background: #e8f0fe;
-    border-radius: 8px;
-    padding: 16px;
-    margin-top: 12px;
-    border: 1px solid #d2e3fc;
-  }
-  .bot-send-bar .title { font-size: 13px; font-weight: 500; margin-bottom: 10px; color: #1967d2; }
-  .bot-send-bar select { width: 100%; margin-bottom: 10px; }
-  .bot-send-bar .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-  .bot-toolbar { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
-  .bot-toolbar .count-badge { background: #1a73e8; color: #fff; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 500; }
-  .survey-builder {
-    border: 1px solid #dadce0;
-    border-radius: 8px;
-    padding: 16px;
-    margin-bottom: 12px;
-    background: #fff;
-  }
-  .survey-builder-header {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    margin-bottom: 12px;
-    flex-wrap: wrap;
-  }
-  .survey-builder-header input { flex: 1; min-width: 140px; margin: 0; font-weight: 500; }
-  .survey-builder-footer { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
-  .answers-compact {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 8px;
-  }
-  .answer-card {
-    background: #fff;
-    border: 1px solid #dadce0;
-    border-radius: 8px;
-    padding: 12px;
-  }
-  .answer-card-head {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    margin-bottom: 10px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid #f1f3f4;
-  }
-  .answer-card-head .name { font-weight: 500; font-size: 13px; color: #202124; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .answer-card-head .date { font-size: 11px; color: #5f6368; flex-shrink: 0; }
-  .answer-card-body { font-size: 12px; }
-  .answer-item { padding: 4px 0; }
-  .answer-item .q { color: #5f6368; font-size: 11px; margin-bottom: 1px; }
-  .answer-item .a { color: #202124; font-size: 12px; font-weight: 500; word-break: break-word; }
-  .answer-card-actions { display: flex; gap: 6px; margin-top: 10px; padding-top: 10px; border-top: 1px solid #f1f3f4; }
-  .tab-hidden { display: none; }
-  @media (max-width: 640px) {
-    .container { padding: 10px; }
-    .card { padding: 14px; }
-    header h1 { font-size: 15px; }
-    input, select, button, textarea { font-size: 15px; }
-    .menu { right: 10px; }
-    .results-toolbar { flex-direction: column; align-items: stretch; }
-    .results-toolbar .field { width: 100%; }
-    .summary-card .value { font-size: 18px; }
-    .result-header h3 { font-size: 13px; }
-    .answers-compact { grid-template-columns: 1fr; }
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админ-панель</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: Roboto, Arial, sans-serif;
+      background: #f1f3f4;
+      color: #202124;
+      min-height: 100vh;
+      font-size: 14px;
+    }
+
+    header {
+      background: #fff;
+      border-bottom: 1px solid #dadce0;
+      padding: 0 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 56px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      gap: 8px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 500;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .burger {
+      background: transparent;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      cursor: pointer;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      color: #5f6368;
+      margin: 0;
+    }
+
+    .burger:hover {
+      background: #f1f3f4;
+    }
+
+    .menu {
+      position: absolute;
+      top: 56px;
+      right: 16px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 10px rgba(60, 64, 67, 0.2), 0 4px 20px rgba(60, 64, 67, 0.15);
+      padding: 6px 0;
+      min-width: 200px;
+      z-index: 100;
+      display: none;
+    }
+
+    .menu.open {
+      display: block;
+    }
+
+    .menu button {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: #3c4043;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 0;
+      font-size: 14px;
+      font-weight: 400;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .menu button:hover {
+      background: #f1f3f4;
+      color: #202124;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 16px;
+      border: 1px solid #dadce0;
+    }
+
+    .card h2 {
+      margin: 0 0 16px;
+      font-size: 16px;
+      font-weight: 500;
+      color: #202124;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card h2 .badge {
+      background: #e8f0fe;
+      color: #1967d2;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .muted {
+      color: #5f6368;
+    }
+
+    input,
+    select,
+    button,
+    textarea {
+      font-family: inherit;
+      font-size: 14px;
+      padding: 9px 12px;
+      border-radius: 4px;
+      border: 1px solid #dadce0;
+      outline: none;
+      background: #fff;
+      color: #202124;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 1px #1a73e8;
+    }
+
+    button {
+      background: #1a73e8;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+      padding: 9px 20px;
+      border-radius: 4px;
+      font-size: 14px;
+    }
+
+    button:hover {
+      background: #1557b0;
+    }
+
+    button.secondary {
+      background: #fff;
+      color: #1a73e8;
+      border: 1px solid #dadce0;
+    }
+
+    button.secondary:hover {
+      background: #f8f9fa;
+    }
+
+    button.danger {
+      background: #fff;
+      color: #d93025;
+      border: 1px solid #dadce0;
+    }
+
+    button.danger:hover {
+      background: #fce8e6;
+    }
+
+    button.sm {
+      padding: 6px 12px;
+      font-size: 12px;
+    }
+
+    .row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .row input[type="text"] {
+      flex: 1;
+      min-width: 140px;
+      margin: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .question-block {
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+      background: #f8f9fa;
+    }
+
+    .question-block .row {
+      margin-bottom: 8px;
+    }
+
+    .question-block .row input {
+      margin: 0;
+    }
+
+    .option-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 6px;
+      align-items: center;
+    }
+
+    .option-row input {
+      flex: 1;
+      margin: 0;
+    }
+
+    .option-row button {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px;
+      border-bottom: 1px solid #e8eaed;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .list-item:last-child {
+      border-bottom: none;
+    }
+
+    .list-item .info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .list-item .info strong {
+      font-weight: 500;
+      color: #202124;
+      font-size: 14px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: #f1f3f4;
+      flex-shrink: 0;
+      overflow: hidden;
+      color: #5f6368;
+      font-weight: 500;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .profile-preview {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: #f1f3f4;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid #dadce0;
+      color: #5f6368;
+      font-weight: 500;
+    }
+
+    .profile-preview img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo-btn {
+      background: #e8f0fe;
+      color: #1a73e8;
+      font-size: 13px;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      border: none;
+      display: inline-block;
+      font-weight: 500;
+    }
+
+    .photo-btn:hover {
+      background: #d2e3fc;
+    }
+
+    /* ===== Результаты: компактная версия ===== */
+    .results-toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      background: #f8f9fa;
+      border-radius: 8px;
+      border: 1px solid #e8eaed;
+    }
+
+    .results-toolbar .field {
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .results-toolbar label {
+      font-size: 11px;
+      font-weight: 500;
+      color: #5f6368;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .results-toolbar select {
+      width: 100%;
+      margin: 0;
+      padding: 7px 10px;
+      font-size: 13px;
+    }
+
+    .results-summary-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .summary-card {
+      flex: 1;
+      min-width: 110px;
+      background: #f8f9fa;
+      border: 1px solid #e8eaed;
+      border-radius: 8px;
+      padding: 8px 12px;
+    }
+
+    .summary-card .label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #5f6368;
+      font-weight: 500;
+    }
+
+    .summary-card .value {
+      font-size: 18px;
+      font-weight: 400;
+      color: #202124;
+      line-height: 1.2;
+    }
+
+    .result-block {
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      background: #f8f9fa;
+      border-bottom: 1px solid #e8eaed;
+    }
+
+    .result-header .qnum {
+      background: #e8f0fe;
+      color: #1967d2;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    .result-header h3 {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 500;
+      flex: 1;
+      min-width: 0;
+      color: #202124;
+      word-break: break-word;
+    }
+
+    .result-header .qbadge {
+      color: #5f6368;
+      font-size: 11px;
+      flex-shrink: 0;
+    }
+
+    .result-body {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr;
+      gap: 0;
+    }
+
+    @media (max-width: 760px) {
+      .result-body {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-wrap {
+      padding: 10px;
+      border-right: 1px solid #e8eaed;
+      min-width: 0;
+    }
+
+    @media (max-width: 760px) {
+      .chart-wrap {
+        border-right: none;
+        border-bottom: 1px solid #e8eaed;
+      }
+    }
+
+    .chart-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 170px;
+      min-height: 170px;
+    }
+
+    .chart-canvas-wrap canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .answers-wrap {
+      padding: 10px 12px;
+      min-width: 0;
+    }
+
+    .answers-title {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #5f6368;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+
+    .answers-list {
+      max-height: 170px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .answers-list::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .answers-list::-webkit-scrollbar-thumb {
+      background: #dadce0;
+      border-radius: 3px;
+    }
+
+    .answer-row {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      padding: 5px 0;
+      border-bottom: 1px solid #f1f3f4;
+    }
+
+    .answer-row:last-child {
+      border-bottom: none;
+    }
+
+    .answer-row .avatar {
+      width: 22px;
+      height: 22px;
+      font-size: 10px;
+    }
+
+    .answer-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .answer-content .q {
+      font-size: 11px;
+      color: #5f6368;
+    }
+
+    .answer-content .a {
+      font-size: 12px;
+      color: #202124;
+      word-break: break-word;
+    }
+
+    .empty-chart {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: #9aa0a6;
+      font-size: 12px;
+    }
+
+    .bot-select-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid #e8eaed;
+      cursor: pointer;
+    }
+
+    .bot-select-item:hover {
+      background: #f8f9fa;
+    }
+
+    .bot-select-item:last-child {
+      border-bottom: none;
+    }
+
+    .bot-select-item.selected {
+      background: #e8f0fe;
+    }
+
+    .bot-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      border: 2px solid #dadce0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: #fff;
+    }
+
+    .bot-select-item.selected .bot-check {
+      background: #1a73e8;
+      border-color: #1a73e8;
+    }
+
+    .bot-select-item.selected .bot-check::after {
+      content: '✓';
+      color: #fff;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .bot-send-bar {
+      background: #e8f0fe;
+      border-radius: 8px;
+      padding: 16px;
+      margin-top: 12px;
+      border: 1px solid #d2e3fc;
+    }
+
+    .bot-send-bar .title {
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 10px;
+      color: #1967d2;
+    }
+
+    .bot-send-bar select {
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .bot-send-bar .btn-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .bot-toolbar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .bot-toolbar .count-badge {
+      background: #1a73e8;
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .survey-builder {
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 12px;
+      background: #fff;
+    }
+
+    .survey-builder-header {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .survey-builder-header input {
+      flex: 1;
+      min-width: 140px;
+      margin: 0;
+      font-weight: 500;
+    }
+
+    .survey-builder-footer {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .answers-compact {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 8px;
+    }
+
+    .answer-card {
+      background: #fff;
+      border: 1px solid #dadce0;
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .answer-card-head {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #f1f3f4;
+    }
+
+    .answer-card-head .name {
+      font-weight: 500;
+      font-size: 13px;
+      color: #202124;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .answer-card-head .date {
+      font-size: 11px;
+      color: #5f6368;
+      flex-shrink: 0;
+    }
+
+    .answer-card-body {
+      font-size: 12px;
+    }
+
+    .answer-item {
+      padding: 4px 0;
+    }
+
+    .answer-item .q {
+      color: #5f6368;
+      font-size: 11px;
+      margin-bottom: 1px;
+    }
+
+    .answer-item .a {
+      color: #202124;
+      font-size: 12px;
+      font-weight: 500;
+      word-break: break-word;
+    }
+
+    .answer-card-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f3f4;
+    }
+
+    .tab-hidden {
+      display: none;
+    }
+
+    @media (max-width: 640px) {
+      .container {
+        padding: 10px;
+      }
+
+      .card {
+        padding: 14px;
+      }
+
+      header h1 {
+        font-size: 15px;
+      }
+
+      input,
+      select,
+      button,
+      textarea {
+        font-size: 15px;
+      }
+
+      .menu {
+        right: 10px;
+      }
+
+      .results-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .results-toolbar .field {
+        width: 100%;
+      }
+
+      .summary-card .value {
+        font-size: 16px;
+      }
+
+      .answers-compact {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
 </head>
+
 <body>
-<header>
-  <h1>Админ-панель</h1>
-  <div class="header-right">
-    <button class="burger" id="burgerBtn" aria-label="Меню">☰</button>
-  </div>
-  <div class="menu" id="burgerMenu">
-    <button data-tab="surveys">Мои анкеты</button>
-    <button data-tab="allSurveys">Все анкеты</button>
-    <button data-tab="results">Результаты</button>
-    <button data-tab="bots">Боты</button>
-    <button data-tab="responses">Ответы</button>
-  </div>
-</header>
-
-<div class="container">
-  <div id="tab-surveys">
-    <div class="card">
-      <h2>Создание анкет <span class="badge" id="draftCount">0</span></h2>
-      <div id="surveyBuilders"></div>
-      <div class="row" style="margin-top:12px">
-        <button class="secondary" onclick="addSurveyBuilder()">+ Новая анкета</button>
-        <button class="secondary" onclick="importSurveyFromText()">Вставить готовый текст</button>
-        <button onclick="saveAllSurveys()">Сохранить все</button>
-      </div>
+  <header>
+    <h1>Админ-панель</h1>
+    <div class="header-right">
+      <button class="burger" id="burgerBtn" aria-label="Меню">☰</button>
     </div>
-    <div class="card">
-      <h2>Мои анкеты <span class="badge" id="surveyCount">0</span></h2>
-      <div id="surveyList"></div>
+    <div class="menu" id="burgerMenu">
+      <button data-tab="surveys">Мои анкеты</button>
+      <button data-tab="allSurveys">Все анкеты</button>
+      <button data-tab="results">Результаты</button>
+      <button data-tab="bots">Боты</button>
+      <button data-tab="responses">Ответы</button>
     </div>
-  </div>
+  </header>
 
-  <div id="tab-allSurveys" class="tab-hidden">
-    <div class="card">
-      <h2>Все анкеты <span class="badge" id="allSurveyCount">0</span></h2>
-      <div id="allSurveyList"></div>
-    </div>
-  </div>
-
-  <div id="tab-bots" class="tab-hidden">
-    <div class="grid">
+  <div class="container">
+    <div id="tab-surveys">
       <div class="card">
-        <h2>Создать бота</h2>
-        <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
-          <div class="profile-preview"><img id="botAvatarPreview" src="" alt="" style="display:none"><span id="botAvatarPlaceholder">?</span></div>
-          <label class="photo-btn" for="botAvatarInput">Фото профиля</label>
-          <input type="file" id="botAvatarInput" accept="image/*" style="display:none" onchange="handleBotAvatar(event)">
-        </div>
-        <div class="row">
-          <input type="text" id="botName" placeholder="Имя бота">
-          <button onclick="createBot()">Создать</button>
-        </div>
-        <div class="row" style="margin-top:10px">
-          <button class="secondary" onclick="runAllBotsMine()">Запустить моих ботов по всем анкетам</button>
+        <h2>Создание анкет <span class="badge" id="draftCount">0</span></h2>
+        <div id="surveyBuilders"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="secondary" onclick="addSurveyBuilder()">+ Новая анкета</button>
+          <button class="secondary" onclick="importSurveyFromText()">Вставить готовый текст</button>
+          <button onclick="saveAllSurveys()">Сохранить все</button>
         </div>
       </div>
       <div class="card">
-        <h2>Мои боты <span class="badge" id="botCount">0</span></h2>
-        <div class="bot-toolbar">
-          <span class="count-badge" id="selectedBotsCount">0 выбрано</span>
-          <button class="secondary sm" onclick="selectAllBots()">Выбрать всех</button>
-          <button class="secondary sm" onclick="clearBotSelection()">Снять</button>
+        <h2>Мои анкеты <span class="badge" id="surveyCount">0</span></h2>
+        <div id="surveyList"></div>
+      </div>
+    </div>
+
+    <div id="tab-allSurveys" class="tab-hidden">
+      <div class="card">
+        <h2>Все анкеты <span class="badge" id="allSurveyCount">0</span></h2>
+        <div id="allSurveyList"></div>
+      </div>
+    </div>
+
+    <div id="tab-bots" class="tab-hidden">
+      <div class="grid">
+        <div class="card">
+          <h2>Создать бота</h2>
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap">
+            <div class="profile-preview"><img id="botAvatarPreview" src="" alt="" style="display:none"><span
+                id="botAvatarPlaceholder">?</span></div>
+            <label class="photo-btn" for="botAvatarInput">Фото профиля</label>
+            <input type="file" id="botAvatarInput" accept="image/*" style="display:none"
+              onchange="handleBotAvatar(event)">
+          </div>
+          <div class="row">
+            <input type="text" id="botName" placeholder="Имя бота">
+            <button onclick="createBot()">Создать</button>
+          </div>
+          <div class="row" style="margin-top:10px">
+            <button class="secondary" onclick="runAllBotsMine()">Запустить моих ботов по всем анкетам</button>
+          </div>
         </div>
-        <div id="botList"></div>
-        <div class="bot-send-bar" id="botSendBar" style="display:none">
-          <div class="title">Отправить выбранных ботов в анкету</div>
-          <select id="botTargetSurvey"></select>
-          <div class="btn-row">
-            <button onclick="sendSelectedBotsToSurvey()">Отправить выбранных</button>
-            <button class="secondary" onclick="clearBotSelection()">Снять выбор</button>
+        <div class="card">
+          <h2>Мои боты <span class="badge" id="botCount">0</span></h2>
+          <div class="bot-toolbar">
+            <span class="count-badge" id="selectedBotsCount">0 выбрано</span>
+            <button class="secondary sm" onclick="selectAllBots()">Выбрать всех</button>
+            <button class="secondary sm" onclick="clearBotSelection()">Снять</button>
+          </div>
+          <div id="botList"></div>
+          <div class="bot-send-bar" id="botSendBar" style="display:none">
+            <div class="title">Отправить выбранных ботов в анкету</div>
+            <select id="botTargetSurvey"></select>
+            <div class="btn-row">
+              <button onclick="sendSelectedBotsToSurvey()">Отправить выбранных</button>
+              <button class="secondary" onclick="clearBotSelection()">Снять выбор</button>
+            </div>
           </div>
         </div>
       </div>
     </div>
-  </div>
 
-  <div id="tab-responses" class="tab-hidden">
-    <div class="card">
-      <h2>Ответы в моих анкетах</h2>
-      <div class="row">
-        <select id="editSurveySelect" onchange="renderResponsesEdit()" style="max-width:400px"></select>
+    <div id="tab-responses" class="tab-hidden">
+      <div class="card">
+        <h2>Ответы в моих анкетах</h2>
+        <div class="row">
+          <select id="editSurveySelect" onchange="renderResponsesEdit()" style="max-width:400px"></select>
+        </div>
+        <div id="responsesEditBox"></div>
       </div>
-      <div id="responsesEditBox"></div>
+    </div>
+
+    <div id="tab-results" class="tab-hidden">
+      <div class="card">
+        <h2>Результаты</h2>
+        <div class="results-toolbar">
+          <div class="field">
+            <label>Анкета</label>
+            <select id="resultSurveySelect" onchange="renderResults()"></select>
+          </div>
+          <div class="field">
+            <label>Тип диаграммы</label>
+            <select id="chartType" onchange="renderResults()">
+              <option value="bar">Столбчатая</option>
+              <option value="horizontalBar">Горизонтальная</option>
+              <option value="doughnut">Кольцевая</option>
+              <option value="pie">Круговая</option>
+              <option value="polarArea">Полярная</option>
+              <option value="radar">Радар</option>
+            </select>
+          </div>
+        </div>
+        <div id="resultSummary" class="results-summary-bar"></div>
+        <div id="resultsContainer"></div>
+      </div>
     </div>
   </div>
 
-  <div id="tab-results" class="tab-hidden">
-    <div class="card">
-      <h2>Результаты</h2>
-      <div class="results-toolbar">
-        <div class="field">
-          <label>Анкета</label>
-          <select id="resultSurveySelect" onchange="renderResults()"></select>
-        </div>
-        <div class="field">
-          <label>Тип диаграммы</label>
-          <select id="chartType" onchange="renderResults()">
-            <option value="bar">Столбчатая</option>
-            <option value="horizontalBar">Горизонтальная</option>
-            <option value="doughnut">Кольцевая</option>
-            <option value="pie">Круговая</option>
-            <option value="polarArea">Полярная</option>
-            <option value="radar">Радар</option>
-          </select>
-        </div>
-      </div>
-      <div id="resultSummary" class="results-summary-bar"></div>
-      <div id="resultsContainer"></div>
-    </div>
-  </div>
-</div>
+  <script>
+    // ================= КОНФИГУРАЦИЯ (единая с index.html) =================
+    const DATA_KEY = 'survey_app_v9';
+    const AVATAR_DB_NAME = 'survey_app_avatars_v9';
+    const CHANNEL_NAME = 'survey_updates_v9';
+    const SESSION_KEY = 'survey_session_v9';
+    const MAX_RESPONSES = 1500; // предел ответов в хранилище
 
-<script>
-// ================= КОНФИГУРАЦИЯ =================
-const DATA_KEY = 'survey_app_v8_meta';
-const LEGACY_DATA_KEY = 'survey_app_v7';
-const AVATAR_DB_NAME = 'survey_app_avatars_v8';
-const CHANNEL_NAME = 'survey_updates_v8';
-const SESSION_KEY = 'survey_current_user_v8';
-
-const DEFAULT_AVATAR = `data:image/svg+xml;utf8,${encodeURIComponent(`
+    const DEFAULT_AVATAR = `data:image/svg+xml;utf8,${encodeURIComponent(`
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <rect width="64" height="64" fill="#f1f3f4"/>
   <circle cx="32" cy="24" r="12" fill="#dadce0"/>
@@ -480,177 +931,163 @@ const DEFAULT_AVATAR = `data:image/svg+xml;utf8,${encodeURIComponent(`
 </svg>
 `)}`;
 
-const FIRST_NAMES = ['Александр','Мария','Дмитрий','Анна','Сергей','Екатерина','Андрей','Ольга','Максим','Татьяна','Иван','Наталья','Артём','Елена','Кирилл','Ирина','Михаил','Светлана','Никита','Юлия','Павел','Виктория','Роман','Дарья','Владимир','Анастасия','Егор','Ксения','Тимур','Полина'];
-const LAST_NAMES = ['Смирнов','Иванова','Кузнецов','Попова','Соколов','Лебедева','Козлов','Новикова','Морозов','Волкова','Петров','Соловьёва','Васильев','Зайцева','Павлов','Павлова','Семёнов','Голубева','Голубев','Виноградова'];
-const BOT_STYLES = ['concise','detailed','friendly','formal','skeptical','enthusiastic'];
+    const FIRST_NAMES = ['Александр', 'Мария', 'Дмитрий', 'Анна', 'Сергей', 'Екатерина', 'Андрей', 'Ольга', 'Максим', 'Татьяна', 'Иван', 'Наталья', 'Артём', 'Елена', 'Кирилл', 'Ирина', 'Михаил', 'Светлана', 'Никита', 'Юлия', 'Павел', 'Виктория', 'Роман', 'Дарья', 'Владимир', 'Анастасия', 'Егор', 'Ксения', 'Тимур', 'Полина'];
+    const LAST_NAMES = ['Смирнов', 'Иванова', 'Кузнецов', 'Попова', 'Соколов', 'Лебедева', 'Козлов', 'Новикова', 'Морозов', 'Волкова', 'Петров', 'Соловьёва', 'Васильев', 'Зайцева', 'Павлов', 'Павлова', 'Семёнов', 'Голубева', 'Голубев', 'Виноградова'];
+    const BOT_STYLES = ['concise', 'detailed', 'friendly', 'formal', 'skeptical', 'enthusiastic'];
 
-const OPEN_ANSWER_BANKS = {
-  like: {
-    concise: ['Удобно и понятно.','Нравится простота.','Всё быстро.','Хорошо сделано.','Приятно пользоваться.'],
-    detailed: ['Больше всего нравится, что всё продумано до мелочей: интерфейс понятный, а действия выполняются быстро.','Ценю, что система не перегружена лишними функциями и при этом закрывает основные задачи.','Нравится стабильность работы и предсказуемое поведение интерфейса.','Радует внимание к деталям: подсказки, аккуратные сообщения, логичные шаги.','Импонирует, что можно быстро разобраться без чтения инструкции.'],
-    friendly: ['Честно, всё очень удобно — разобрался(ась) за пару минут 😊','Нравится, что всё интуитивно, не приходится ломать голову.','Приятно, когда продукт сделан с заботой о людях — вот это как раз такой случай.','Классно, что можно просто пользоваться и не отвлекаться на мелочи.','Очень дружелюбный интерфейс, спасибо разработчикам!'],
-    formal: ['В целом функциональность соответствует заявленным требованиям и удобна в использовании.','Отмечаю корректную реализацию основных сценариев и понятную структуру.','Удобство работы с системой находится на достаточном уровне для повседневного применения.','Реализация интерфейса обеспечивает предсказуемое взаимодействие пользователя с системой.','Положительно оцениваю продуманность навигации и логику построения форм.'],
-    skeptical: ['Вроде бы работает, но местами можно было сделать проще.','Нормально, но не без странностей в интерфейсе.','В целом приемлемо, хотя есть к чему придраться.','Сносно, но ощущение, что можно было аккуратнее.','Не идеально, но пользоваться можно.'],
-    enthusiastic: ['Очень круто! Всё летает, интерфейс приятный — прям кайф!','Обалденно сделано, давно искал(а) что-то подобное!','Восторг! Всё продумано и работает как часы!','Просто супер — быстро, удобно и красиво!','В полном восторге, рекомендую всем!']
-  },
-  dislike: {
-    concise: ['Медленно.','Запутанно.','Неудобно.','Есть баги.','Не хватает функций.'],
-    detailed: ['Не нравится, что некоторые действия требуют лишних шагов — можно было бы сократить путь.','Раздражает нестабильная работа в отдельных сценариях и непонятные сообщения об ошибках.','Не хватает понятной инструкции, местами приходится догадываться о логике.','Огорчает, что важные настройки спрятаны слишком глубоко.','Не устраивает отсутствие быстрой отмены действия — приходится переделывать.'],
-    friendly: ['Честно, местами раздражает — хочется, чтобы было проще :(','Немного запутался(ась) на первых шагах, было бы здорово сделать подсказки.','Жаль, что некоторые вещи спрятаны — я их нашёл(ла) не сразу.','Хочется, чтобы было чуть дружелюбнее к новичкам.','В целом ок, но есть моменты, которые расстраивают.'],
-    formal: ['Отмечаю отдельные недостатки в реализации пользовательских сценариев.','Функциональность требует доработки в части информирования об ошибках.','Навигация местами неочевидна для пользователя без предварительной подготовки.','Имеются замечания к последовательности шагов в некоторых операциях.','Не все элементы интерфейса снабжены достаточными пояснениями.'],
-    skeptical: ['Ожидал(а) большего, если честно.','Есть ощущение, что сыровато.','Не сказал(а) бы, что всё гладко.','Многообещающе, но реализация подкачала.','Сомневаюсь, что так задумано.'],
-    enthusiastic: ['Расстроился(ась), когда столкнулся(ась) с проблемой — хотелось бы лучше!','Очень ждал(а), но местами не оправдало ожиданий.','В целом классно, но эти баги всё портят.','Хочется восторгаться, но есть что починить.','Почти идеально — осталось устранить недочёты!']
-  },
-  suggest: {
-    concise: ['Добавьте тёмную тему.','Нужен поиск.','Хочу автосохранение.','Сделайте фильтры.','Добавьте экспорт.'],
-    detailed: ['Предложил(а) бы добавить подсказки для новых пользователей — это снизит порог входа.','Хотелось бы видеть более наглядную статистику с фильтрами по датам и типам ответов.','Советую упростить навигацию, убрав дублирующие пункты меню.','Стоит добавить сохранение черновиков — это заметно сэкономит время.','Рекомендую сделать кнопку сохранения заметнее и добавить индикатор несохранённых изменений.'],
-    friendly: ['Было бы здорово добавить тёмную тему — многие оценят!','А можно сделать поиск по ответам? Было бы очень удобно :)','Добавьте, пожалуйста, автосохранение — очень выручит!','Хочется фильтров в списке ответов, чтобы быстрее находить нужное.','Было бы классно видеть подсказки при первом запуске.'],
-    formal: ['Целесообразно рассмотреть добавление функции сохранения черновиков.','Рекомендую расширить возможности фильтрации и сортировки данных.','Предлагаю дополнить интерфейс индикаторами состояния операций.','Считаю полезным добавить экспорт отчётов в распространённые форматы.','Рекомендую предусмотреть сценарий восстановления несохранённых данных.'],
-    skeptical: ['Неплохо бы уже добавить нормальный поиск.','Может, стоит наконец сделать тёмную тему?','Давно пора добавить автосохранение.','Хотелось бы увидеть фильтры — это очевидно.','Стоило бы продумать сценарии ошибок лучше.'],
-    enthusiastic: ['Очень хочу тёмную тему — это было бы супер!','Добавьте поиск, пожалуйста, это сильно упростит жизнь!','Автосохранение — must have, очень жду!','Фильтры по ответам — было бы здорово!','Экспорт в Excel — мечта, добавьте, пожалуйста!']
-  },
-  experience: {
-    concise: ['Пользовался раньше.','Есть опыт.','Пробовал аналог.','Сталкивался.','Знакомо.'],
-    detailed: ['Сталкивался(ась) с подобными системами ранее, в целом опыт положительный.','Пользовался(ась) похожими решениями — здесь реализация аккуратнее.','Опыт подсказывает, что главное — стабильность, и она здесь есть.','Пробовал(а) разные варианты, этот выглядит достойно на их фоне.','Случалось работать с аналогами — тут есть свои плюсы и минусы.'],
-    friendly: ['Пользовался(ась) похожими штуками — тут всё приятнее :)','У меня есть опыт с аналогами, этот вариант нравится больше.','Сталкивался(ась) раньше, впечатления хорошие.','Пробовал(а) разные — этот удобнее.','Опыт есть, и он положительный!'],
-    formal: ['Имею опыт работы с аналогичными системами, оцениваю положительно.','Ранее использовал(а) схожие решения, данное демонстрирует более продуманный подход.','Опыт эксплуатации подобных систем подтверждает корректность выбранной архитектуры.','По результатам предыдущего опыта отмечаю достаточный уровень зрелости продукта.','Сравнение с аналогами по личному опыту — в пользу данного решения.'],
-    skeptical: ['Пробовал(а) многое, тут есть к чему стремиться.','Опыт есть, но и замечания тоже.','Сталкивался(ась) с лучшим, но и это сойдёт.','По опыту — есть куда улучшать.','Пользовался(ась), впечатление смешанное.'],
-    enthusiastic: ['Опыт большой — и это одно из лучших решений, что я видел(а)!','Пробовал(а) многое, тут просто восторг!','Сталкивался(ась) с аналогами — этот вне конкуренции!','Опыт есть, и он говорит: это отличный вариант!','Пользовался(ась) — впечатления самые лучшие!']
-  },
-  generic: {
-    concise: ['Всё понятно.','Нормально.','Ок.','Хорошо.','Приемлемо.'],
-    detailed: ['В целом впечатление положительное, интерфейс понятен и логичен.','Отвечаю по существу: всё устроено достаточно продуманно.','Есть что улучшить, но основа хорошая и рабочая.','Ответ простой: мне всё понятно и удобно пользоваться.','Впечатления нормальные, без лишних сложностей и сюрпризов.'],
-    friendly: ['В целом всё понравилось, спасибо!','Было приятно отвечать на вопросы :)','Хорошая анкета, всё понятно.','Спасибо за возможность высказаться!','Всё ок, без лишней суеты.'],
-    formal: ['В целом оцениваю представленную анкету положительно.','Ответы на вопросы не вызвали затруднений.','Формулировки вопросов понятны и корректны.','Замечаний к структуре анкеты не имею.','Анкета составлена логично и последовательно.'],
-    skeptical: ['Ну, в целом нормально.','Не идеально, но пойдёт.','Есть что улучшить, если честно.','Сойдёт для базового уровня.','Нормально, но без восторгов.'],
-    enthusiastic: ['Отличная анкета, спасибо!','Очень понравилось, всё супер!','Класс, всё понятно и быстро!','С удовольствием ответил(а) на вопросы!','Прекрасно, спасибо!']
-  }
-};
+    const OPEN_ANSWER_BANKS = {
+      like: {
+        concise: ['Удобно и понятно.', 'Нравится простота.', 'Всё быстро.', 'Хорошо сделано.', 'Приятно пользоваться.'],
+        detailed: ['Больше всего нравится, что всё продумано до мелочей: интерфейс понятный, а действия выполняются быстро.', 'Ценю, что система не перегружена лишними функциями и при этом закрывает основные задачи.', 'Нравится стабильность работы и предсказуемое поведение интерфейса.', 'Радует внимание к деталям: подсказки, аккуратные сообщения, логичные шаги.', 'Импонирует, что можно быстро разобраться без чтения инструкции.'],
+        friendly: ['Честно, всё очень удобно — разобрался(ась) за пару минут 😊', 'Нравится, что всё интуитивно, не приходится ломать голову.', 'Приятно, когда продукт сделан с заботой о людях — вот это как раз такой случай.', 'Классно, что можно просто пользоваться и не отвлекаться на мелочи.', 'Очень дружелюбный интерфейс, спасибо разработчикам!'],
+        formal: ['В целом функциональность соответствует заявленным требованиям и удобна в использовании.', 'Отмечаю корректную реализацию основных сценариев и понятную структуру.', 'Удобство работы с системой находится на достаточном уровне для повседневного применения.', 'Реализация интерфейса обеспечивает предсказуемое взаимодействие пользователя с системой.', 'Положительно оцениваю продуманность навигации и логику построения форм.'],
+        skeptical: ['Вроде бы работает, но местами можно было сделать проще.', 'Нормально, но не без странностей в интерфейсе.', 'В целом приемлемо, хотя есть к чему придраться.', 'Сносно, но ощущение, что можно было аккуратнее.', 'Не идеально, но пользоваться можно.'],
+        enthusiastic: ['Очень круто! Всё летает, интерфейс приятный — прям кайф!', 'Обалденно сделано, давно искал(а) что-то подобное!', 'Восторг! Всё продумано и работает как часы!', 'Просто супер — быстро, удобно и красиво!', 'В полном восторге, рекомендую всем!']
+      },
+      dislike: {
+        concise: ['Медленно.', 'Запутанно.', 'Неудобно.', 'Есть баги.', 'Не хватает функций.'],
+        detailed: ['Не нравится, что некоторые действия требуют лишних шагов — можно было бы сократить путь.', 'Раздражает нестабильная работа в отдельных сценариях и непонятные сообщения об ошибках.', 'Не хватает понятной инструкции, местами приходится догадываться о логике.', 'Огорчает, что важные настройки спрятаны слишком глубоко.', 'Не устраивает отсутствие быстрой отмены действия — приходится переделывать.'],
+        friendly: ['Честно, местами раздражает — хочется, чтобы было проще :(', 'Немного запутался(ась) на первых шагах, было бы здорово сделать подсказки.', 'Жаль, что некоторые вещи спрятаны — я их нашёл(ла) не сразу.', 'Хочется, чтобы было чуть дружелюбнее к новичкам.', 'В целом ок, но есть моменты, которые расстраивают.'],
+        formal: ['Отмечаю отдельные недостатки в реализации пользовательских сценариев.', 'Функциональность требует доработки в части информирования об ошибках.', 'Навигация местами неочевидна для пользователя без предварительной подготовки.', 'Имеются замечания к последовательности шагов в некоторых операциях.', 'Не все элементы интерфейса снабжены достаточными пояснениями.'],
+        skeptical: ['Ожидал(а) большего, если честно.', 'Есть ощущение, что сыровато.', 'Не сказал(а) бы, что всё гладко.', 'Многообещающе, но реализация подкачала.', 'Сомневаюсь, что так задумано.'],
+        enthusiastic: ['Расстроился(ась), когда столкнулся(ась) с проблемой — хотелось бы лучше!', 'Очень ждал(а), но местами не оправдало ожиданий.', 'В целом классно, но эти баги всё портят.', 'Хочется восторгаться, но есть что починить.', 'Почти идеально — осталось устранить недочёты!']
+      },
+      suggest: {
+        concise: ['Добавьте тёмную тему.', 'Нужен поиск.', 'Хочу автосохранение.', 'Сделайте фильтры.', 'Добавьте экспорт.'],
+        detailed: ['Предложил(а) бы добавить подсказки для новых пользователей — это снизит порог входа.', 'Хотелось бы видеть более наглядную статистику с фильтрами по датам и типам ответов.', 'Советую упростить навигацию, убрав дублирующие пункты меню.', 'Стоит добавить сохранение черновиков — это заметно сэкономит время.', 'Рекомендую сделать кнопку сохранения заметнее и добавить индикатор несохранённых изменений.'],
+        friendly: ['Было бы здорово добавить тёмную тему — многие оценят!', 'А можно сделать поиск по ответам? Было бы очень удобно :)', 'Добавьте, пожалуйста, автосохранение — очень выручит!', 'Хочется фильтров в списке ответов, чтобы быстрее находить нужное.', 'Было бы классно видеть подсказки при первом запуске.'],
+        formal: ['Целесообразно рассмотреть добавление функции сохранения черновиков.', 'Рекомендую расширить возможности фильтрации и сортировки данных.', 'Предлагаю дополнить интерфейс индикаторами состояния операций.', 'Считаю полезным добавить экспорт отчётов в распространённые форматы.', 'Рекомендую предусмотреть сценарий восстановления несохранённых данных.'],
+        skeptical: ['Неплохо бы уже добавить нормальный поиск.', 'Может, стоит наконец сделать тёмную тему?', 'Давно пора добавить автосохранение.', 'Хотелось бы увидеть фильтры — это очевидно.', 'Стоило бы продумать сценарии ошибок лучше.'],
+        enthusiastic: ['Очень хочу тёмную тему — это было бы супер!', 'Добавьте поиск, пожалуйста, это сильно упростит жизнь!', 'Автосохранение — must have, очень жду!', 'Фильтры по ответам — было бы здорово!', 'Экспорт в Excel — мечта, добавьте, пожалуйста!']
+      },
+      experience: {
+        concise: ['Пользовался раньше.', 'Есть опыт.', 'Пробовал аналог.', 'Сталкивался.', 'Знакомо.'],
+        detailed: ['Сталкивался(ась) с подобными системами ранее, в целом опыт положительный.', 'Пользовался(ась) похожими решениями — здесь реализация аккуратнее.', 'Опыт подсказывает, что главное — стабильность, и она здесь есть.', 'Пробовал(а) разные варианты, этот выглядит достойно на их фоне.', 'Случалось работать с аналогами — тут есть свои плюсы и минусы.'],
+        friendly: ['Пользовался(ась) похожими штуками — тут всё приятнее :)', 'У меня есть опыт с аналогами, этот вариант нравится больше.', 'Сталкивался(ась) раньше, впечатления хорошие.', 'Пробовал(а) разные — этот удобнее.', 'Опыт есть, и он положительный!'],
+        formal: ['Имею опыт работы с аналогичными системами, оцениваю положительно.', 'Ранее использовал(а) схожие решения, данное демонстрирует более продуманный подход.', 'Опыт эксплуатации подобных систем подтверждает корректность выбранной архитектуры.', 'По результатам предыдущего опыта отмечаю достаточный уровень зрелости продукта.', 'Сравнение с аналогами по личному опыту — в пользу данного решения.'],
+        skeptical: ['Пробовал(а) многое, тут есть к чему стремиться.', 'Опыт есть, но и замечания тоже.', 'Сталкивался(ась) с лучшим, но и это сойдёт.', 'По опыту — есть куда улучшать.', 'Пользовался(ась), впечатление смешанное.'],
+        enthusiastic: ['Опыт большой — и это одно из лучших решений, что я видел(а)!', 'Пробовал(а) многое, тут просто восторг!', 'Сталкивался(ась) с аналогами — этот вне конкуренции!', 'Опыт есть, и он говорит: это отличный вариант!', 'Пользовался(ась) — впечатления самые лучшие!']
+      },
+      generic: {
+        concise: ['Всё понятно.', 'Нормально.', 'Ок.', 'Хорошо.', 'Приемлемо.'],
+        detailed: ['В целом впечатление положительное, интерфейс понятен и логичен.', 'Отвечаю по существу: всё устроено достаточно продуманно.', 'Есть что улучшить, но основа хорошая и рабочая.', 'Ответ простой: мне всё понятно и удобно пользоваться.', 'Впечатления нормальные, без лишних сложностей и сюрпризов.'],
+        friendly: ['В целом всё понравилось, спасибо!', 'Было приятно отвечать на вопросы :)', 'Хорошая анкета, всё понятно.', 'Спасибо за возможность высказаться!', 'Всё ок, без лишней суеты.'],
+        formal: ['В целом оцениваю представленную анкету положительно.', 'Ответы на вопросы не вызвали затруднений.', 'Формулировки вопросов понятны и корректны.', 'Замечаний к структуре анкеты не имею.', 'Анкета составлена логично и последовательно.'],
+        skeptical: ['Ну, в целом нормально.', 'Не идеально, но пойдёт.', 'Есть что улучшить, если честно.', 'Сойдёт для базового уровня.', 'Нормально, но без восторгов.'],
+        enthusiastic: ['Отличная анкета, спасибо!', 'Очень понравилось, всё супер!', 'Класс, всё понятно и быстро!', 'С удовольствием ответил(а) на вопросы!', 'Прекрасно, спасибо!']
+      }
+    };
 
-const state = {
-  questionCounter: 0,
-  charts: [],
-  selectedBotIds: new Set(),
-  builders: []
-};
+    const state = {
+      charts: [],
+      selectedBotIds: new Set(),
+      builders: []
+    };
 
-let pendingBotAvatar = '';
-let channel = null;
-try { channel = new BroadcastChannel(CHANNEL_NAME); } catch (e) { channel = null; }
+    let pendingBotAvatar = '';
+    let channel = null;
+    try { channel = new BroadcastChannel(CHANNEL_NAME); } catch (e) { channel = null; }
 
-// ================= INDEXEDDB ДЛЯ АВАТАРОВ =================
-let dbPromise = null;
-let idbAvailable = false;
-try {
-  if (typeof indexedDB !== 'undefined') {
-    dbPromise = new Promise((resolve, reject) => {
-      const request = indexedDB.open(AVATAR_DB_NAME, 1);
-      request.onupgradeneeded = (e) => {
-        const db = e.target.result;
-        if (!db.objectStoreNames.contains('avatars')) {
-          db.createObjectStore('avatars', { keyPath: 'id' });
-        }
-      };
-      request.onsuccess = (e) => resolve(e.target.result);
-      request.onerror = (e) => reject(e.target.error);
-    });
-    dbPromise.then(() => { idbAvailable = true; }).catch(() => { idbAvailable = false; });
-  }
-} catch (e) { dbPromise = null; }
-
-const avatarCache = new Map();
-
-async function saveAvatarToDB(id, dataUrl) {
-  if (!dbPromise) return false;
-  try {
-    const db = await dbPromise;
-    await new Promise((resolve, reject) => {
-      const tx = db.transaction('avatars', 'readwrite');
-      tx.objectStore('avatars').put({ id, data: dataUrl });
-      tx.oncomplete = resolve;
-      tx.onerror = () => reject(tx.error);
-      tx.onabort = () => reject(tx.error);
-    });
-    avatarCache.set(id, dataUrl);
-    return true;
-  } catch (e) { return false; }
-}
-
-async function deleteAvatarFromDB(id) {
-  if (!dbPromise) return;
-  try {
-    const db = await dbPromise;
-    await new Promise((resolve) => {
-      const tx = db.transaction('avatars', 'readwrite');
-      tx.objectStore('avatars').delete(id);
-      tx.oncomplete = resolve;
-      tx.onerror = resolve;
-      tx.onabort = resolve;
-    });
-    avatarCache.delete(id);
-  } catch (e) {}
-}
-
-async function loadAvatarCache() {
-  if (!dbPromise) return;
-  try {
-    const db = await dbPromise;
-    await new Promise((resolve) => {
-      const tx = db.transaction('avatars', 'readonly');
-      const req = tx.objectStore('avatars').getAll();
-      req.onsuccess = () => {
-        (req.result || []).forEach(rec => { if (rec && rec.id) avatarCache.set(rec.id, rec.data); });
-        resolve();
-      };
-      req.onerror = resolve;
-    });
-    refreshAll();
-  } catch (e) {}
-}
-
-// ================= СЖАТИЕ ИЗОБРАЖЕНИЙ =================
-function compressImageFile(file, maxSide = 200, quality = 0.7) {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onload = (e) => compressDataUrl(e.target.result, maxSide, quality).then(resolve).catch(reject);
-    reader.onerror = reject;
-    reader.readAsDataURL(file);
-  });
-}
-
-function compressDataUrl(dataUrl, maxSide = 200, quality = 0.7) {
-  return new Promise((resolve) => {
+    // ================= INDEXEDDB ДЛЯ АВАТАРОВ =================
+    let dbPromise = null;
     try {
-      const img = new Image();
-      img.onload = () => {
+      if (typeof indexedDB !== 'undefined') {
+        dbPromise = new Promise((resolve, reject) => {
+          const request = indexedDB.open(AVATAR_DB_NAME, 1);
+          request.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains('avatars')) db.createObjectStore('avatars', { keyPath: 'id' });
+          };
+          request.onsuccess = (e) => resolve(e.target.result);
+          request.onerror = (e) => reject(e.target.error);
+        });
+      }
+    } catch (e) { dbPromise = null; }
+
+    const avatarCache = new Map();
+
+    async function saveAvatarToDB(id, dataUrl) {
+      if (!dbPromise) return false;
+      try {
+        const db = await dbPromise;
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction('avatars', 'readwrite');
+          tx.objectStore('avatars').put({ id, data: dataUrl });
+          tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); tx.onabort = () => reject(tx.error);
+        });
+        avatarCache.set(id, dataUrl);
+        return true;
+      } catch (e) { return false; }
+    }
+
+    async function deleteAvatarFromDB(id) {
+      if (!dbPromise) return;
+      try {
+        const db = await dbPromise;
+        await new Promise((resolve) => {
+          const tx = db.transaction('avatars', 'readwrite');
+          tx.objectStore('avatars').delete(id);
+          tx.oncomplete = resolve; tx.onerror = resolve; tx.onabort = resolve;
+        });
+        avatarCache.delete(id);
+      } catch (e) { }
+    }
+
+    async function loadAvatarCache() {
+      if (!dbPromise) return;
+      try {
+        const db = await dbPromise;
+        await new Promise((resolve) => {
+          const tx = db.transaction('avatars', 'readonly');
+          const req = tx.objectStore('avatars').getAll();
+          req.onsuccess = () => {
+            (req.result || []).forEach(rec => { if (rec && rec.id) avatarCache.set(rec.id, rec.data); });
+            resolve();
+          };
+          req.onerror = resolve;
+        });
+        refreshAll();
+      } catch (e) { }
+    }
+
+    // ================= СЖАТИЕ ИЗОБРАЖЕНИЙ =================
+    function compressDataUrl(dataUrl, maxSide = 200, quality = 0.7) {
+      return new Promise((resolve) => {
         try {
-          const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
-          const c = document.createElement('canvas');
-          c.width = Math.max(1, Math.round(img.width * scale));
-          c.height = Math.max(1, Math.round(img.height * scale));
-          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
-          resolve(c.toDataURL('image/jpeg', quality));
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+              const c = document.createElement('canvas');
+              c.width = Math.max(1, Math.round(img.width * scale));
+              c.height = Math.max(1, Math.round(img.height * scale));
+              c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+              resolve(c.toDataURL('image/jpeg', quality));
+            } catch (e) { resolve(dataUrl); }
+          };
+          img.onerror = () => resolve(dataUrl);
+          img.src = dataUrl;
         } catch (e) { resolve(dataUrl); }
-      };
-      img.onerror = () => resolve(dataUrl);
-      img.src = dataUrl;
-    } catch (e) { resolve(dataUrl); }
-  });
-}
+      });
+    }
 
-// ================= БАЗОВЫЕ ФУНКЦИИ =================
-function uid() { return Math.random().toString(36).slice(2, 10); }
+    function compressImageFile(file, maxSide = 200, quality = 0.7) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => compressDataUrl(e.target.result, maxSide, quality).then(resolve).catch(reject);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
 
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
+    // ================= ХРАНИЛИЩЕ =================
+    function uid() { return Math.random().toString(36).slice(2, 10); }
 
-function loadData() {
-  try {
-    let raw = localStorage.getItem(DATA_KEY);
-    if (!raw) raw = localStorage.getItem(LEGACY_DATA_KEY);
-    if (raw) {
-      const d = JSON.parse(raw);
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function normalizeData(d) {
       return {
         users: Array.isArray(d.users) ? d.users : [],
         surveys: Array.isArray(d.surveys) ? d.surveys : [],
@@ -658,195 +1095,206 @@ function loadData() {
         responses: Array.isArray(d.responses) ? d.responses : []
       };
     }
-  } catch (e) {}
-  return { users: [], surveys: [], bots: [], responses: [] };
-}
 
-function saveData(d) {
-  let ok = false;
-  try {
-    localStorage.setItem(DATA_KEY, JSON.stringify(d));
-    ok = true;
-  } catch (e) { ok = false; }
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(DATA_KEY);
+        if (raw) return normalizeData(JSON.parse(raw));
+      } catch (e) { }
+      return { users: [], surveys: [], bots: [], responses: [] };
+    }
 
-  if (!ok) {
-    // Хранилище переполнено: выносим тяжёлые аватары в IndexedDB и срезаем их из данных
-    try {
-      d.bots.forEach(b => {
-        if (b.avatar && b.avatar.startsWith('data:image') && b.avatar.length > 10000) {
-          saveAvatarToDB(b.id, b.avatar);
-          b.avatar = '';
+    function tryWrite(d) {
+      try { localStorage.setItem(DATA_KEY, JSON.stringify(d)); return true; }
+      catch (e) { return false; }
+    }
+
+    // Устойчивое сохранение: при переполнении выносим аватары в IDB, чистим лишнее, режем старые ответы
+    function saveData(d) {
+      d.responses = (d.responses || []).filter(r => r && r.id && r.surveyId);
+      if (d.responses.length > MAX_RESPONSES) {
+        d.responses.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+        d.responses = d.responses.slice(0, MAX_RESPONSES);
+      }
+      d.responses.forEach(r => { if (r.avatar) delete r.avatar; });
+
+      let ok = tryWrite(d);
+
+      if (!ok) {
+        // Выносим тяжёлые аватары ботов из LS в IndexedDB
+        const heavy = d.bots.filter(b => b.avatar && b.avatar.length > 2000);
+        heavy.forEach(b => { saveAvatarToDB(b.id, b.avatar); b.avatar = ''; });
+        ok = tryWrite(d);
+      }
+
+      // Всё ещё тесно — удаляем самые старые ответы порциями
+      while (!ok && d.responses.length > 50) {
+        d.responses.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+        d.responses.splice(0, Math.ceil(d.responses.length * 0.1));
+        ok = tryWrite(d);
+      }
+
+      if (ok) {
+        if (channel) { try { channel.postMessage({ type: 'update', at: Date.now() }); } catch (e) { } }
+      } else {
+        alert('Не удалось сохранить: локальное хранилище переполнено. Удалите часть старых анкет или ответов.');
+      }
+    }
+
+    // Миграция старых версий данных (v7 и «сырые» v8) в v9
+    function migrateOldData() {
+      try {
+        if (localStorage.getItem(DATA_KEY)) return;
+        const old = localStorage.getItem('survey_app_v8_meta') || localStorage.getItem('survey_app_v7');
+        if (old) {
+          const d = normalizeData(JSON.parse(old));
+          localStorage.setItem(DATA_KEY, JSON.stringify(d));
+        }
+      } catch (e) { }
+    }
+
+    // Перенос аватаров из localStorage в IndexedDB + чистка аватаров из ответов
+    async function migrateAvatars() {
+      const data = loadData();
+      let changed = false;
+      for (const b of data.bots) {
+        if (b.avatar && b.avatar.startsWith('data:image')) {
+          let av = b.avatar;
+          if (av.length > 150000) av = await compressDataUrl(av, 200, 0.7);
+          const saved = await saveAvatarToDB(b.id, av);
+          if (saved) { b.avatar = ''; changed = true; }
+          else if (av !== b.avatar) { b.avatar = av; changed = true; }
+        }
+      }
+      data.responses.forEach(r => { if (r.avatar) { delete r.avatar; changed = true; } });
+      if (changed) saveData(data);
+    }
+
+    // ================= ПОЛЬЗОВАТЕЛЬ =================
+    function getCurrentUser() {
+      const data = loadData();
+      if (!data.users.length) {
+        const user = { id: uid(), name: 'Пользователь', createdAt: Date.now(), banned: false };
+        data.users.push(user);
+        try { localStorage.setItem(DATA_KEY, JSON.stringify(data)); } catch (e) { }
+        return user;
+      }
+      let session = null;
+      try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) { }
+      if (session && session.userId) {
+        const u = data.users.find(x => x.id === session.userId);
+        if (u && !u.banned) return u;
+      }
+      const u = data.users.find(x => !x.banned) || data.users[0];
+      try { localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: u.id })); } catch (e) { }
+      return u;
+    }
+
+    // ================= ГЕНЕРАЦИЯ ОТВЕТОВ БОТАМИ =================
+    function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+
+    function detectCategory(text) {
+      const q = String(text || '').toLowerCase();
+      const isLike = /нрав|любите|хорошо|плюс|преимуществ|достоинств|положительн|предпочт/.test(q);
+      const isDislike = /не нрав|минус|недостат|проблем|жалоб|улучш|изменить|не устраивает/.test(q);
+      const isSuggest = /предлож|идея|рекоменд|совет|как улучшить|что добавить/.test(q);
+      const isExp = /опыт|сталкивались|пользовались|пробовали|случалось/.test(q);
+      if (isLike && !isDislike) return 'like';
+      if (isDislike) return 'dislike';
+      if (isSuggest) return 'suggest';
+      if (isExp) return 'experience';
+      return 'generic';
+    }
+
+    function generateOpenAnswer(questionText, style) {
+      const cat = detectCategory(questionText);
+      const bank = OPEN_ANSWER_BANKS[cat] || OPEN_ANSWER_BANKS.generic;
+      const pool = bank[style] || bank.detailed || bank.generic;
+      return pick(pool);
+    }
+
+    function generateAnswers(survey, bot) {
+      const style = bot.style || pick(BOT_STYLES);
+      const answers = {};
+      survey.questions.forEach(q => {
+        const hasOptions = Array.isArray(q.options) && q.options.filter(Boolean).length >= 2;
+        if (q.type === 'open' || !hasOptions) {
+          // текстовый ответ или вопрос без вариантов — бот пишет текст
+          answers[q.id] = generateOpenAnswer(q.text, style);
+          return;
+        }
+        const opts = q.options.filter(Boolean);
+        if (q.type === 'semi' && Math.random() < 0.28) {
+          answers[q.id] = generateOpenAnswer(q.text, style);
+          return;
+        }
+        if (q.multi) {
+          const cnt = 1 + Math.floor(Math.random() * Math.max(1, opts.length - 1));
+          answers[q.id] = opts.slice().sort(() => Math.random() - 0.5).slice(0, cnt);
+        } else {
+          answers[q.id] = pick(opts);
         }
       });
-      d.responses.forEach(r => { if (r.avatar) delete r.avatar; });
-    } catch (e) {}
-    // Если всё ещё не влезает — постепенно удаляем самые старые ответы
-    while (!ok) {
-      try {
-        localStorage.setItem(DATA_KEY, JSON.stringify(d));
-        ok = true;
-      } catch (e2) {
-        if (d.responses.length > 20) {
-          d.responses.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
-          d.responses.splice(0, Math.ceil(d.responses.length * 0.1));
-        } else break;
+      return answers;
+    }
+
+    function botAvatar(data, botId) {
+      const cached = avatarCache.get(botId);
+      if (cached) return cached;
+      const b = data.bots.find(x => x.id === botId);
+      return (b && b.avatar) || DEFAULT_AVATAR;
+    }
+
+    // ================= СТАТИСТИКА =================
+    function updateStats() {
+      const data = loadData();
+      const me = getCurrentUser();
+      const mine = data.surveys.filter(s => s.ownerId === me.id);
+      const myBots = data.bots.filter(b => b.ownerId === me.id);
+      const el = (id) => document.getElementById(id);
+      if (el('surveyCount')) el('surveyCount').textContent = mine.length;
+      if (el('botCount')) el('botCount').textContent = myBots.length;
+      if (el('allSurveyCount')) el('allSurveyCount').textContent = data.surveys.length;
+      if (el('draftCount')) el('draftCount').textContent = state.builders.length;
+      updateSelectedBotsUI();
+    }
+
+    // ================= КОНСТРУКТОР АНКЕТ =================
+    function addSurveyBuilder(preset) {
+      const builder = preset && preset.questions
+        ? {
+          id: 'b_' + uid(),
+          title: preset.title || '',
+          questions: (preset.questions || []).map(q => ({
+            id: 'q_' + uid(),
+            text: q.text || '',
+            type: q.type || 'closed',
+            multi: !!q.multi,
+            options: (q.options || []).slice()
+          }))
+        }
+        : { id: 'b_' + uid(), title: '', questions: [makeNewQuestion()] };
+      state.builders.push(builder);
+      renderBuilders();
+      updateStats();
+    }
+
+    function makeNewQuestion() {
+      return { id: 'q_' + uid(), text: '', type: 'closed', multi: false, options: ['', ''] };
+    }
+
+    function renderBuilders() {
+      const box = document.getElementById('surveyBuilders');
+      if (!box) return;
+      if (!state.builders.length) {
+        box.innerHTML = '<p class="muted" style="margin-bottom:12px">Нажмите «+ Новая анкета», чтобы начать. Можно создавать несколько анкет одновременно.</p>';
+        return;
       }
-    }
-  }
-
-  if (ok) {
-    if (channel) { try { channel.postMessage({ type: 'update', at: Date.now() }); } catch (e) {} }
-  } else {
-    alert('Хранилище переполнено и данные не удалось сохранить полностью. Удалите часть старых ответов или анкет.');
-  }
-}
-
-function migrateLegacyToV8() {
-  try {
-    if (!localStorage.getItem(DATA_KEY) && localStorage.getItem(LEGACY_DATA_KEY)) {
-      saveData(loadData());
-    }
-  } catch (e) {}
-}
-
-async function migrateAvatars() {
-  const data = loadData();
-  let changed = false;
-  for (const b of data.bots) {
-    if (b.avatar && b.avatar.startsWith('data:image') && b.avatar.length > 2000) {
-      let av = b.avatar;
-      if (av.length > 150000) av = await compressDataUrl(av, 200, 0.7);
-      const saved = await saveAvatarToDB(b.id, av);
-      if (saved) b.avatar = '';
-      else b.avatar = av;
-      changed = true;
-    }
-  }
-  data.responses.forEach(r => { if (r.avatar) { delete r.avatar; changed = true; } });
-  if (changed) saveData(data);
-}
-
-function getCurrentUser() {
-  const data = loadData();
-  if (!data.users.length) {
-    const user = { id: uid(), name: 'Пользователь', createdAt: Date.now(), banned: false };
-    data.users.push(user);
-    try { localStorage.setItem(DATA_KEY, JSON.stringify(data)); } catch (e) {}
-    return user;
-  }
-  let session = null;
-  try { session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch (e) {}
-  if (session && session.userId) {
-    const u = data.users.find(x => x.id === session.userId);
-    if (u && !u.banned) return u;
-  }
-  const u = data.users.find(x => !x.banned) || data.users[0];
-  try { localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: u.id })); } catch (e) {}
-  return u;
-}
-
-function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-
-function detectCategory(text) {
-  const q = String(text || '').toLowerCase();
-  const isLike = /нрав|любите|хорошо|плюс|преимуществ|достоинств|положительн|предпочт/.test(q);
-  const isDislike = /не нрав|минус|недостат|проблем|жалоб|улучш|изменить|не устраивает/.test(q);
-  const isSuggest = /предлож|идея|рекоменд|совет|как улучшить|что добавить/.test(q);
-  const isExp = /опыт|сталкивались|пользовались|пробовали|случалось/.test(q);
-  if (isLike && !isDislike) return 'like';
-  if (isDislike) return 'dislike';
-  if (isSuggest) return 'suggest';
-  if (isExp) return 'experience';
-  return 'generic';
-}
-
-function generateOpenAnswer(questionText, style) {
-  const cat = detectCategory(questionText);
-  const bank = OPEN_ANSWER_BANKS[cat] || OPEN_ANSWER_BANKS.generic;
-  const pool = bank[style] || bank.detailed || bank.generic;
-  return pick(pool);
-}
-
-function generateAnswers(survey, bot) {
-  const style = bot.style || pick(BOT_STYLES);
-  const answers = {};
-  survey.questions.forEach(q => {
-    if (q.type === 'open') {
-      answers[q.id] = generateOpenAnswer(q.text, style);
-    } else if (q.type === 'semi') {
-      const useOwn = Math.random() < 0.28;
-      if (useOwn) answers[q.id] = generateOpenAnswer(q.text, style);
-      else if (q.multi) {
-        const cnt = 1 + Math.floor(Math.random() * Math.max(1, q.options.length - 1));
-        answers[q.id] = q.options.slice().sort(() => Math.random() - 0.5).slice(0, cnt);
-      } else answers[q.id] = pick(q.options);
-    } else {
-      if (q.multi) {
-        const cnt = 1 + Math.floor(Math.random() * Math.max(1, q.options.length - 1));
-        answers[q.id] = q.options.slice().sort(() => Math.random() - 0.5).slice(0, cnt);
-      } else answers[q.id] = pick(q.options);
-    }
-  });
-  return answers;
-}
-
-function botAvatar(data, botId) {
-  const cached = avatarCache.get(botId);
-  if (cached) return cached;
-  const b = data.bots.find(x => x.id === botId);
-  return (b && b.avatar) || DEFAULT_AVATAR;
-}
-
-// ================= СТАТИСТИКА =================
-function updateStats() {
-  const data = loadData();
-  const me = getCurrentUser();
-  const mine = data.surveys.filter(s => s.ownerId === me.id);
-  const myBots = data.bots.filter(b => b.ownerId === me.id);
-  const el = (id) => document.getElementById(id);
-  if (el('surveyCount')) el('surveyCount').textContent = mine.length;
-  if (el('botCount')) el('botCount').textContent = myBots.length;
-  if (el('allSurveyCount')) el('allSurveyCount').textContent = data.surveys.length;
-  if (el('draftCount')) el('draftCount').textContent = state.builders.length;
-  updateSelectedBotsUI();
-}
-
-// ================= КОНСТРУКТОР АНКЕТ =================
-function addSurveyBuilder(preset) {
-  const builder = preset && preset.questions
-    ? {
-        id: 'b_' + uid(),
-        title: preset.title || '',
-        questions: (preset.questions || []).map(q => ({
-          id: 'q_' + uid(),
-          text: q.text || '',
-          type: q.type || 'closed',
-          multi: !!q.multi,
-          options: (q.options || []).slice()
-        }))
-      }
-    : { id: 'b_' + uid(), title: '', questions: [makeNewQuestion()] };
-  state.builders.push(builder);
-  renderBuilders();
-  updateStats();
-}
-
-function makeNewQuestion() {
-  return { id: 'q_' + uid(), text: '', type: 'closed', multi: false, options: ['', ''] };
-}
-
-function renderBuilders() {
-  const box = document.getElementById('surveyBuilders');
-  if (!box) return;
-  if (!state.builders.length) {
-    box.innerHTML = '<p class="muted" style="margin-bottom:12px">Нажмите «+ Новая анкета», чтобы начать. Можно создавать несколько анкет одновременно.</p>';
-    return;
-  }
-  box.innerHTML = '';
-  state.builders.forEach((b, bIdx) => {
-    const div = document.createElement('div');
-    div.className = 'survey-builder';
-    div.innerHTML = `
+      box.innerHTML = '';
+      state.builders.forEach((b, bIdx) => {
+        const div = document.createElement('div');
+        div.className = 'survey-builder';
+        div.innerHTML = `
       <div class="survey-builder-header">
         <input type="text" placeholder="Название анкеты ${bIdx + 1}" value="${escapeHtml(b.title)}" data-bid="${b.id}" data-role="title">
         <button class="danger sm" data-role="delbuilder" data-bid="${b.id}">Удалить</button>
@@ -856,31 +1304,31 @@ function renderBuilders() {
         <button class="secondary sm" data-role="addq" data-bid="${b.id}">+ Вопрос</button>
       </div>
     `;
-    const body = div.querySelector('.survey-builder-body');
-    b.questions.forEach((q, qIdx) => {
-      body.appendChild(renderQuestionEditor(b.id, q, qIdx));
-    });
-    div.querySelector('[data-role="title"]').oninput = (e) => {
-      const target = state.builders.find(x => x.id === b.id);
-      if (target) target.title = e.target.value;
-    };
-    div.querySelector('[data-role="delbuilder"]').onclick = () => {
-      state.builders = state.builders.filter(x => x.id !== b.id);
-      renderBuilders();
-      updateStats();
-    };
-    div.querySelector('[data-role="addq"]').onclick = () => {
-      const target = state.builders.find(x => x.id === b.id);
-      if (target) { target.questions.push(makeNewQuestion()); renderBuilders(); }
-    };
-    box.appendChild(div);
-  });
-}
+        const body = div.querySelector('.survey-builder-body');
+        b.questions.forEach((q, qIdx) => {
+          body.appendChild(renderQuestionEditor(b.id, q, qIdx));
+        });
+        div.querySelector('[data-role="title"]').oninput = (e) => {
+          const target = state.builders.find(x => x.id === b.id);
+          if (target) target.title = e.target.value;
+        };
+        div.querySelector('[data-role="delbuilder"]').onclick = () => {
+          state.builders = state.builders.filter(x => x.id !== b.id);
+          renderBuilders();
+          updateStats();
+        };
+        div.querySelector('[data-role="addq"]').onclick = () => {
+          const target = state.builders.find(x => x.id === b.id);
+          if (target) { target.questions.push(makeNewQuestion()); renderBuilders(); }
+        };
+        box.appendChild(div);
+      });
+    }
 
-function renderQuestionEditor(builderId, q, qIdx) {
-  const block = document.createElement('div');
-  block.className = 'question-block';
-  block.innerHTML = `
+    function renderQuestionEditor(builderId, q, qIdx) {
+      const block = document.createElement('div');
+      block.className = 'question-block';
+      block.innerHTML = `
     <div class="row">
       <input type="text" placeholder="Вопрос ${qIdx + 1}" value="${escapeHtml(q.text)}" data-role="qtext">
       <select data-role="qtype">
@@ -893,353 +1341,339 @@ function renderQuestionEditor(builderId, q, qIdx) {
     </div>
     <div class="options"></div>
   `;
-  const qtext = block.querySelector('[data-role="qtext"]');
-  const qtype = block.querySelector('[data-role="qtype"]');
-  const qmulti = block.querySelector('[data-role="qmulti"]');
-  const multiwrap = block.querySelector('[data-role="multiwrap"]');
-  qtext.oninput = (e) => { q.text = e.target.value; };
-  qtype.onchange = (e) => {
-    q.type = e.target.value;
-    if (q.type !== 'closed') { q.multi = false; qmulti.checked = false; }
-    renderBuilders();
-  };
-  qmulti.onchange = (e) => { q.multi = e.target.checked; };
-  multiwrap.style.display = q.type === 'closed' ? '' : 'none';
-  block.querySelector('[data-role="delq"]').onclick = () => {
-    const b = state.builders.find(x => x.id === builderId);
-    if (b) { b.questions = b.questions.filter(x => x.id !== q.id); renderBuilders(); }
-  };
-  const optBox = block.querySelector('.options');
-  if (q.type !== 'open') {
-    q.options.forEach((opt, optIdx) => {
-      const orow = document.createElement('div');
-      orow.className = 'option-row';
-      orow.innerHTML = `<input type="text" placeholder="Вариант ${optIdx + 1}" value="${escapeHtml(opt)}"><button class="danger sm" data-role="delopt">✕</button>`;
-      orow.querySelector('input').oninput = (e) => { q.options[optIdx] = e.target.value; };
-      orow.querySelector('[data-role="delopt"]').onclick = () => {
-        if (q.options.length <= 2) { alert('Минимум 2 варианта'); return; }
-        q.options.splice(optIdx, 1); renderBuilders();
+      const qtext = block.querySelector('[data-role="qtext"]');
+      const qtype = block.querySelector('[data-role="qtype"]');
+      const qmulti = block.querySelector('[data-role="qmulti"]');
+      const multiwrap = block.querySelector('[data-role="multiwrap"]');
+      qtext.oninput = (e) => { q.text = e.target.value; };
+      qtype.onchange = (e) => {
+        q.type = e.target.value;
+        if (q.type !== 'closed') { q.multi = false; qmulti.checked = false; }
+        renderBuilders();
       };
-      optBox.appendChild(orow);
-    });
-    const addBtn = document.createElement('button');
-    addBtn.className = 'secondary sm';
-    addBtn.textContent = '+ вариант';
-    addBtn.onclick = () => { q.options.push(''); renderBuilders(); };
-    optBox.appendChild(addBtn);
-  } else {
-    const hint = document.createElement('p');
-    hint.className = 'muted';
-    hint.textContent = 'Респондент вводит ответ вручную.';
-    optBox.appendChild(hint);
-  }
-  return block;
-}
-
-function saveAllSurveys() {
-  const me = getCurrentUser();
-  if (!state.builders.length) { alert('Нет анкет для сохранения'); return; }
-  const data = loadData();
-  let saved = 0;
-  const errors = [];
-  state.builders.forEach((b, idx) => {
-    const title = (b.title || '').trim();
-    if (!title) { errors.push(`Анкета ${idx + 1}: нет названия`); return; }
-    if (!b.questions.length) { errors.push(`Анкета «${title}»: нет вопросов`); return; }
-    const questions = [];
-    let ok = true;
-    for (const q of b.questions) {
-      const text = (q.text || '').trim();
-      if (!text) { errors.push(`Анкета «${title}»: пустой вопрос`); ok = false; break; }
-      let options = [];
+      qmulti.onchange = (e) => { q.multi = e.target.checked; };
+      multiwrap.style.display = q.type === 'closed' ? '' : 'none';
+      block.querySelector('[data-role="delq"]').onclick = () => {
+        const b = state.builders.find(x => x.id === builderId);
+        if (b) { b.questions = b.questions.filter(x => x.id !== q.id); renderBuilders(); }
+      };
+      const optBox = block.querySelector('.options');
       if (q.type !== 'open') {
-        options = (q.options || []).map(o => String(o || '').trim()).filter(Boolean);
-        if (options.length < 2) { errors.push(`Анкета «${title}»: минимум 2 варианта у «${text}»`); ok = false; break; }
+        q.options.forEach((opt, optIdx) => {
+          const orow = document.createElement('div');
+          orow.className = 'option-row';
+          orow.innerHTML = `<input type="text" placeholder="Вариант ${optIdx + 1}" value="${escapeHtml(opt)}"><button class="danger sm" data-role="delopt">✕</button>`;
+          orow.querySelector('input').oninput = (e) => { q.options[optIdx] = e.target.value; };
+          orow.querySelector('[data-role="delopt"]').onclick = () => {
+            if (q.options.length <= 2) { alert('Минимум 2 варианта'); return; }
+            q.options.splice(optIdx, 1); renderBuilders();
+          };
+          optBox.appendChild(orow);
+        });
+        const addBtn = document.createElement('button');
+        addBtn.className = 'secondary sm';
+        addBtn.textContent = '+ вариант';
+        addBtn.onclick = () => { q.options.push(''); renderBuilders(); };
+        optBox.appendChild(addBtn);
+      } else {
+        const hint = document.createElement('p');
+        hint.className = 'muted';
+        hint.textContent = 'Респондент вводит ответ вручную.';
+        optBox.appendChild(hint);
       }
-      questions.push({ id: q.id || 'q_' + uid(), text, type: q.type, multi: !!q.multi, options });
+      return block;
     }
-    if (!ok) return;
-    data.surveys.push({
-      id: uid(),
-      title,
-      questions,
-      ownerId: me.id,
-      ownerName: me.name,
-      createdAt: Date.now()
-    });
-    saved++;
-  });
-  if (saved) {
-    saveData(data);
-    state.builders = [];
-    renderBuilders();
-    refreshAll();
-  }
-  if (errors.length) alert('Сохранено: ' + saved + '\nОшибки:\n' + errors.join('\n'));
-  else if (saved) alert('Сохранено анкет: ' + saved);
-}
 
-// ================= СПИСКИ АНКЕТ =================
-function renderSurveyList() {
-  const box = document.getElementById('surveyList');
-  if (!box) return;
-  const data = loadData();
-  const me = getCurrentUser();
-  const mine = data.surveys.filter(s => s.ownerId === me.id);
-  if (!mine.length) { box.innerHTML = '<p class="muted">Нет анкет</p>'; return; }
-  box.innerHTML = '';
-  mine.forEach(s => {
-    const div = document.createElement('div');
-    div.className = 'list-item';
-    div.innerHTML = `
+    function saveAllSurveys() {
+      const me = getCurrentUser();
+      if (!state.builders.length) { alert('Нет анкет для сохранения'); return; }
+      const data = loadData();
+      let saved = 0;
+      const errors = [];
+      state.builders.forEach((b, idx) => {
+        const title = (b.title || '').trim();
+        if (!title) { errors.push(`Анкета ${idx + 1}: нет названия`); return; }
+        if (!b.questions.length) { errors.push(`Анкета «${title}»: нет вопросов`); return; }
+        const questions = [];
+        let ok = true;
+        for (const q of b.questions) {
+          const text = (q.text || '').trim();
+          if (!text) { errors.push(`Анкета «${title}»: пустой вопрос`); ok = false; break; }
+          let options = [];
+          if (q.type !== 'open') {
+            options = (q.options || []).map(o => String(o || '').trim()).filter(Boolean);
+            if (options.length < 2) { errors.push(`Анкета «${title}»: минимум 2 варианта у «${text}»`); ok = false; break; }
+          }
+          questions.push({ id: q.id || 'q_' + uid(), text, type: q.type, multi: !!q.multi, options });
+        }
+        if (!ok) return;
+        data.surveys.push({ id: uid(), title, questions, ownerId: me.id, ownerName: me.name, createdAt: Date.now() });
+        saved++;
+      });
+      if (saved) {
+        saveData(data);
+        state.builders = [];
+        renderBuilders();
+        refreshAll();
+      }
+      if (errors.length) alert('Сохранено: ' + saved + '\nОшибки:\n' + errors.join('\n'));
+      else if (saved) alert('Сохранено анкет: ' + saved);
+    }
+
+    // ================= СПИСКИ АНКЕТ =================
+    function renderSurveyList() {
+      const box = document.getElementById('surveyList');
+      if (!box) return;
+      const data = loadData();
+      const me = getCurrentUser();
+      const mine = data.surveys.filter(s => s.ownerId === me.id);
+      if (!mine.length) { box.innerHTML = '<p class="muted">Нет анкет</p>'; return; }
+      box.innerHTML = '';
+      mine.forEach(s => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = `
       <div class="info">
         <strong>${escapeHtml(s.title)}</strong>
+        <div class="meta">Вопросов: ${s.questions.length} · Ответов: ${data.responses.filter(r => r.surveyId === s.id).length}</div>
       </div>
       <button class="danger sm" onclick="deleteSurvey('${s.id}')">Удалить</button>
     `;
-    box.appendChild(div);
-  });
-}
+        box.appendChild(div);
+      });
+    }
 
-function renderAllSurveys() {
-  const box = document.getElementById('allSurveyList');
-  if (!box) return;
-  const data = loadData();
-  const me = getCurrentUser();
-  if (!data.surveys.length) { box.innerHTML = '<p class="muted">Нет анкет</p>'; return; }
-  box.innerHTML = '';
-  data.surveys.forEach(s => {
-    const isMine = s.ownerId === me.id;
-    const div = document.createElement('div');
-    div.className = 'list-item';
-    div.innerHTML = `
+    function renderAllSurveys() {
+      const box = document.getElementById('allSurveyList');
+      if (!box) return;
+      const data = loadData();
+      const me = getCurrentUser();
+      if (!data.surveys.length) { box.innerHTML = '<p class="muted">Нет анкет</p>'; return; }
+      box.innerHTML = '';
+      data.surveys.forEach(s => {
+        const isMine = s.ownerId === me.id;
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = `
       <div class="info">
         <strong>${escapeHtml(s.title)}</strong>
+        <div class="meta">Автор: ${escapeHtml(s.ownerName || '—')} · Ответов: ${data.responses.filter(r => r.surveyId === s.id).length}</div>
       </div>
       ${isMine ? `<button class="danger sm" onclick="deleteSurvey('${s.id}')">Удалить</button>` : ''}
     `;
-    box.appendChild(div);
-  });
-}
+        box.appendChild(div);
+      });
+    }
 
-function deleteSurvey(id) {
-  if (!confirm('Удалить анкету и все ответы?')) return;
-  const data = loadData();
-  data.surveys = data.surveys.filter(s => s.id !== id);
-  data.responses = data.responses.filter(r => r.surveyId !== id);
-  saveData(data);
-  refreshAll();
-}
+    function deleteSurvey(id) {
+      if (!confirm('Удалить анкету и все ответы?')) return;
+      const data = loadData();
+      data.surveys = data.surveys.filter(s => s.id !== id);
+      data.responses = data.responses.filter(r => r.surveyId !== id);
+      saveData(data);
+      refreshAll();
+    }
 
-// ================= БОТЫ =================
-function handleBotAvatar(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  if (file.size > 5 * 1024 * 1024) { alert('Макс 5 МБ'); return; }
-  compressImageFile(file, 200, 0.7).then(du => {
-    pendingBotAvatar = du;
-    const prev = document.getElementById('botAvatarPreview');
-    const ph = document.getElementById('botAvatarPlaceholder');
-    if (prev) { prev.src = pendingBotAvatar; prev.style.display = 'block'; }
-    if (ph) ph.style.display = 'none';
-  }).catch(() => {
-    alert('Не удалось обработать изображение');
-  });
-}
+    // ================= БОТЫ =================
+    function handleBotAvatar(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 5 * 1024 * 1024) { alert('Макс 5 МБ'); return; }
+      compressImageFile(file, 200, 0.7).then(du => {
+        pendingBotAvatar = du;
+        const prev = document.getElementById('botAvatarPreview');
+        const ph = document.getElementById('botAvatarPlaceholder');
+        if (prev) { prev.src = pendingBotAvatar; prev.style.display = 'block'; }
+        if (ph) ph.style.display = 'none';
+      }).catch(() => alert('Не удалось обработать изображение'));
+    }
 
-async function createBot() {
-  const nameInput = document.getElementById('botName');
-  let name = (nameInput.value || '').trim();
-  if (!name) name = pick(FIRST_NAMES) + ' ' + pick(LAST_NAMES);
-  const me = getCurrentUser();
-  const data = loadData();
-  const bot = {
-    id: uid(),
-    name,
-    avatar: '',
-    ownerId: me.id,
-    style: pick(BOT_STYLES),
-    createdAt: Date.now()
-  };
-  if (pendingBotAvatar) {
-    const saved = await saveAvatarToDB(bot.id, pendingBotAvatar);
-    if (!saved) bot.avatar = pendingBotAvatar; // запасной вариант, если IndexedDB недоступен
-  }
-  data.bots.push(bot);
-  saveData(data);
-  nameInput.value = '';
-  const img = document.getElementById('botAvatarPreview');
-  const ph = document.getElementById('botAvatarPlaceholder');
-  if (img) { img.src = ''; img.style.display = 'none'; }
-  if (ph) ph.style.display = 'block';
-  const fileInput = document.getElementById('botAvatarInput');
-  if (fileInput) fileInput.value = '';
-  pendingBotAvatar = '';
-  refreshAll();
-}
+    async function createBot() {
+      const nameInput = document.getElementById('botName');
+      let name = (nameInput.value || '').trim();
+      if (!name) name = pick(FIRST_NAMES) + ' ' + pick(LAST_NAMES);
+      const me = getCurrentUser();
+      const data = loadData();
+      const bot = { id: uid(), name, avatar: '', ownerId: me.id, style: pick(BOT_STYLES), createdAt: Date.now() };
+      if (pendingBotAvatar) {
+        const saved = await saveAvatarToDB(bot.id, pendingBotAvatar);
+        if (!saved) bot.avatar = pendingBotAvatar; // IndexedDB недоступен — запасной вариант
+      }
+      data.bots.push(bot);
+      saveData(data);
+      nameInput.value = '';
+      const img = document.getElementById('botAvatarPreview');
+      const ph = document.getElementById('botAvatarPlaceholder');
+      if (img) { img.src = ''; img.style.display = 'none'; }
+      if (ph) ph.style.display = 'block';
+      const fileInput = document.getElementById('botAvatarInput');
+      if (fileInput) fileInput.value = '';
+      pendingBotAvatar = '';
+      refreshAll();
+    }
 
-function renderBotList() {
-  const box = document.getElementById('botList');
-  if (!box) return;
-  const data = loadData();
-  const me = getCurrentUser();
-  const mine = data.bots.filter(b => b.ownerId === me.id);
-  if (!mine.length) { box.innerHTML = '<p class="muted">Нет ботов</p>'; updateSelectedBotsUI(); return; }
-  box.innerHTML = '';
-  mine.forEach(b => {
-    const selected = state.selectedBotIds.has(b.id);
-    const src = botAvatar(data, b.id);
-    const div = document.createElement('div');
-    div.className = 'bot-select-item' + (selected ? ' selected' : '');
-    div.innerHTML = `
+    function renderBotList() {
+      const box = document.getElementById('botList');
+      if (!box) return;
+      const data = loadData();
+      const me = getCurrentUser();
+      const mine = data.bots.filter(b => b.ownerId === me.id);
+      if (!mine.length) { box.innerHTML = '<p class="muted">Нет ботов</p>'; updateSelectedBotsUI(); return; }
+      box.innerHTML = '';
+      mine.forEach(b => {
+        const selected = state.selectedBotIds.has(b.id);
+        const src = botAvatar(data, b.id);
+        const div = document.createElement('div');
+        div.className = 'bot-select-item' + (selected ? ' selected' : '');
+        div.innerHTML = `
       <div class="bot-check"></div>
       <div class="avatar"><img src="${src}" alt=""></div>
       <strong style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${escapeHtml(b.name)}</strong>
       <button class="danger sm" onclick="event.stopPropagation();deleteBot('${b.id}')">Удалить</button>
     `;
-    div.querySelector('.bot-check').onclick = (e) => { e.stopPropagation(); toggleBotSelection(b.id); };
-    div.querySelector('.avatar').onclick = () => toggleBotSelection(b.id);
-    div.querySelector('strong').onclick = () => toggleBotSelection(b.id);
-    box.appendChild(div);
-  });
-  updateSelectedBotsUI();
-}
+        div.querySelector('.bot-check').onclick = (e) => { e.stopPropagation(); toggleBotSelection(b.id); };
+        div.querySelector('.avatar').onclick = () => toggleBotSelection(b.id);
+        div.querySelector('strong').onclick = () => toggleBotSelection(b.id);
+        box.appendChild(div);
+      });
+      updateSelectedBotsUI();
+    }
 
-function toggleBotSelection(id) {
-  if (state.selectedBotIds.has(id)) state.selectedBotIds.delete(id);
-  else state.selectedBotIds.add(id);
-  renderBotList();
-}
+    function toggleBotSelection(id) {
+      if (state.selectedBotIds.has(id)) state.selectedBotIds.delete(id);
+      else state.selectedBotIds.add(id);
+      renderBotList();
+    }
 
-function selectAllBots() {
-  const data = loadData();
-  const me = getCurrentUser();
-  data.bots.filter(b => b.ownerId === me.id).forEach(b => state.selectedBotIds.add(b.id));
-  renderBotList();
-}
+    function selectAllBots() {
+      const data = loadData();
+      const me = getCurrentUser();
+      data.bots.filter(b => b.ownerId === me.id).forEach(b => state.selectedBotIds.add(b.id));
+      renderBotList();
+    }
 
-function clearBotSelection() {
-  state.selectedBotIds.clear();
-  renderBotList();
-}
+    function clearBotSelection() {
+      state.selectedBotIds.clear();
+      renderBotList();
+    }
 
-function updateSelectedBotsUI() {
-  const badge = document.getElementById('selectedBotsCount');
-  const bar = document.getElementById('botSendBar');
-  if (badge) badge.textContent = state.selectedBotIds.size + ' выбрано';
-  if (bar) bar.style.display = state.selectedBotIds.size > 0 ? 'block' : 'none';
-  const sel = document.getElementById('botTargetSurvey');
-  if (sel) {
-    const data = loadData();
-    const curVal = sel.value;
-    sel.innerHTML = data.surveys.map(s => `<option value="${s.id}">${escapeHtml(s.title)}</option>`).join('');
-    if (curVal && data.surveys.some(s => s.id === curVal)) sel.value = curVal;
-  }
-}
+    function updateSelectedBotsUI() {
+      const badge = document.getElementById('selectedBotsCount');
+      const bar = document.getElementById('botSendBar');
+      if (badge) badge.textContent = state.selectedBotIds.size + ' выбрано';
+      if (bar) bar.style.display = state.selectedBotIds.size > 0 ? 'block' : 'none';
+      const sel = document.getElementById('botTargetSurvey');
+      if (sel) {
+        const data = loadData();
+        const curVal = sel.value;
+        sel.innerHTML = data.surveys.map(s => `<option value="${s.id}">${escapeHtml(s.title)}</option>`).join('');
+        if (curVal && data.surveys.some(s => s.id === curVal)) sel.value = curVal;
+      }
+    }
 
-function deleteBot(id) {
-  const data = loadData();
-  data.bots = data.bots.filter(b => b.id !== id);
-  data.responses = data.responses.filter(r => r.botId !== id);
-  state.selectedBotIds.delete(id);
-  saveData(data);
-  deleteAvatarFromDB(id);
-  refreshAll();
-}
+    function deleteBot(id) {
+      const data = loadData();
+      data.bots = data.bots.filter(b => b.id !== id);
+      data.responses = data.responses.filter(r => r.botId !== id);
+      state.selectedBotIds.delete(id);
+      saveData(data);
+      deleteAvatarFromDB(id);
+      refreshAll();
+    }
 
-function pushBotResponse(data, survey, bot) {
-  const owner = data.users.find(u => u.id === survey.ownerId);
-  if (owner && owner.banned) return false;
-  data.responses.push({
-    id: uid(),
-    surveyId: survey.id,
-    botId: bot.id,
-    botName: bot.name,
-    source: 'bot',
-    answers: generateAnswers(survey, bot),
-    createdAt: Date.now()
-  });
-  return true;
-}
+    function pushBotResponse(data, survey, bot) {
+      const owner = data.users.find(u => u.id === survey.ownerId);
+      if (owner && owner.banned) return false;
+      const answers = generateAnswers(survey, bot);
+      if (!answers) return false;
+      data.responses.push({
+        id: uid(),
+        surveyId: survey.id,
+        botId: bot.id,
+        botName: bot.name,
+        source: 'bot',
+        answers,
+        createdAt: Date.now()
+      });
+      return true;
+    }
 
-function runAllBotsMine() {
-  const data = loadData();
-  const me = getCurrentUser();
-  const bots = data.bots.filter(b => b.ownerId === me.id);
-  if (!bots.length) { alert('Сначала создайте ботов'); return; }
-  if (!data.surveys.length) { alert('Нет анкет'); return; }
-  let added = 0;
-  bots.forEach(bot => {
-    data.surveys.forEach(survey => {
-      if (pushBotResponse(data, survey, bot)) added++;
-    });
-  });
-  saveData(data);
-  refreshAll();
-  alert(added ? `Боты прошли анкеты! Добавлено ответов: ${added}` : 'Не удалось добавить ответы (нет доступных анкет)');
-}
+    function runAllBotsMine() {
+      const data = loadData();
+      const me = getCurrentUser();
+      const bots = data.bots.filter(b => b.ownerId === me.id);
+      if (!bots.length) { alert('Сначала создайте ботов'); return; }
+      const bannedIds = new Set(data.users.filter(u => u.banned).map(u => u.id));
+      const surveys = data.surveys.filter(s => !bannedIds.has(s.ownerId));
+      if (!surveys.length) { alert('Нет доступных анкет'); return; }
+      let added = 0;
+      bots.forEach(bot => surveys.forEach(survey => { if (pushBotResponse(data, survey, bot)) added++; }));
+      saveData(data);
+      refreshAll();
+      alert(added ? `Боты прошли анкеты! Добавлено ответов: ${added}` : 'Не удалось добавить ответы');
+    }
 
-function sendSelectedBotsToSurvey() {
-  const data = loadData();
-  const me = getCurrentUser();
-  if (!state.selectedBotIds.size) { alert('Выберите ботов'); return; }
-  const surveyId = document.getElementById('botTargetSurvey').value;
-  const survey = data.surveys.find(s => s.id === surveyId);
-  if (!survey) { alert('Выберите анкету'); return; }
-  const bots = data.bots.filter(b => b.ownerId === me.id && state.selectedBotIds.has(b.id));
-  if (!bots.length) { alert('Боты не найдены'); return; }
-  bots.forEach(bot => pushBotResponse(data, survey, bot));
-  saveData(data);
-  refreshAll();
-  alert(`Отправлено: ${bots.length} → «${survey.title}»`);
-}
+    function sendSelectedBotsToSurvey() {
+      const data = loadData();
+      const me = getCurrentUser();
+      if (!state.selectedBotIds.size) { alert('Выберите ботов'); return; }
+      const surveyId = document.getElementById('botTargetSurvey').value;
+      const survey = data.surveys.find(s => s.id === surveyId);
+      if (!survey) { alert('Выберите анкету'); return; }
+      const bots = data.bots.filter(b => b.ownerId === me.id && state.selectedBotIds.has(b.id));
+      if (!bots.length) { alert('Боты не найдены'); return; }
+      bots.forEach(bot => pushBotResponse(data, survey, bot));
+      saveData(data);
+      refreshAll();
+      alert(`Отправлено: ${bots.length} → «${survey.title}»`);
+    }
 
-// ================= СЕЛЕКТЫ И ОТВЕТЫ =================
-function refreshSelects() {
-  const data = loadData();
-  const me = getCurrentUser();
-  const editSel = document.getElementById('editSurveySelect');
-  const resSel = document.getElementById('resultSurveySelect');
-  if (editSel) {
-    const curEdit = editSel.value;
-    editSel.innerHTML = data.surveys.filter(s => s.ownerId === me.id).map(s => `<option value="${s.id}">${escapeHtml(s.title)}</option>`).join('');
-    if (curEdit && data.surveys.some(s => s.id === curEdit && s.ownerId === me.id)) editSel.value = curEdit;
-  }
-  if (resSel) {
-    const curRes = resSel.value;
-    resSel.innerHTML = data.surveys.map(s => `<option value="${s.id}">${escapeHtml(s.title)}</option>`).join('');
-    if (curRes && data.surveys.some(s => s.id === curRes)) resSel.value = curRes;
-  }
-  updateSelectedBotsUI();
-  renderResponsesEdit();
-}
+    // ================= СЕЛЕКТЫ И ОТВЕТЫ =================
+    function refreshSelects() {
+      const data = loadData();
+      const me = getCurrentUser();
+      const editSel = document.getElementById('editSurveySelect');
+      const resSel = document.getElementById('resultSurveySelect');
+      if (editSel) {
+        const curEdit = editSel.value;
+        editSel.innerHTML = data.surveys.filter(s => s.ownerId === me.id).map(s => `<option value="${s.id}">${escapeHtml(s.title)}</option>`).join('');
+        if (curEdit && data.surveys.some(s => s.id === curEdit && s.ownerId === me.id)) editSel.value = curEdit;
+      }
+      if (resSel) {
+        const curRes = resSel.value;
+        resSel.innerHTML = data.surveys.map(s => `<option value="${s.id}">${escapeHtml(s.title)}</option>`).join('');
+        if (curRes && data.surveys.some(s => s.id === curRes)) resSel.value = curRes;
+      }
+      updateSelectedBotsUI();
+      renderResponsesEdit();
+    }
 
-function formatAnswer(a) {
-  if (Array.isArray(a)) return a.join(', ');
-  return a || '—';
-}
+    function formatAnswer(a) {
+      if (Array.isArray(a)) return a.join(', ');
+      return a || '—';
+    }
 
-function renderResponsesEdit() {
-  const box = document.getElementById('responsesEditBox');
-  if (!box) return;
-  const data = loadData();
-  const me = getCurrentUser();
-  const sel = document.getElementById('editSurveySelect');
-  const sId = sel ? sel.value : '';
-  const survey = data.surveys.find(s => s.id === sId);
-  if (!survey) { box.innerHTML = '<p class="muted">Выберите анкету</p>'; return; }
-  if (survey.ownerId !== me.id) { box.innerHTML = '<p class="muted">Только свои анкеты</p>'; return; }
-  const responses = data.responses.filter(r => r.surveyId === sId);
-  if (!responses.length) { box.innerHTML = '<p class="muted">Нет ответов</p>'; return; }
-  box.innerHTML = '<div class="answers-compact"></div>';
-  const grid = box.querySelector('.answers-compact');
-  responses.slice().reverse().forEach(r => {
-    const card = document.createElement('div');
-    card.className = 'answer-card';
-    const src = botAvatar(data, r.botId);
-    const date = new Date(r.createdAt);
-    const dateStr = date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' ' + date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
-    card.innerHTML = `
+    function renderResponsesEdit() {
+      const box = document.getElementById('responsesEditBox');
+      if (!box) return;
+      const data = loadData();
+      const me = getCurrentUser();
+      const sel = document.getElementById('editSurveySelect');
+      const sId = sel ? sel.value : '';
+      const survey = data.surveys.find(s => s.id === sId);
+      if (!survey) { box.innerHTML = '<p class="muted">Выберите анкету</p>'; return; }
+      if (survey.ownerId !== me.id) { box.innerHTML = '<p class="muted">Только свои анкеты</p>'; return; }
+      const responses = data.responses.filter(r => r.surveyId === sId);
+      if (!responses.length) { box.innerHTML = '<p class="muted">Нет ответов</p>'; return; }
+      box.innerHTML = '<div class="answers-compact"></div>';
+      const grid = box.querySelector('.answers-compact');
+      responses.slice().reverse().forEach(r => {
+        const card = document.createElement('div');
+        card.className = 'answer-card';
+        const src = botAvatar(data, r.botId);
+        const date = new Date(r.createdAt);
+        const dateStr = date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' ' + date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+        card.innerHTML = `
       <div class="answer-card-head">
         <div class="avatar" style="width:28px;height:28px"><img src="${src}" alt=""></div>
         <div class="name">${escapeHtml(r.botName)}</div>
@@ -1251,455 +1685,477 @@ function renderResponsesEdit() {
         <button class="danger sm" data-role="del">Удалить</button>
       </div>
     `;
-    const body = card.querySelector('.answer-card-body');
-    survey.questions.forEach((q, idx) => {
-      const item = document.createElement('div');
-      item.className = 'answer-item';
-      item.innerHTML = `<div class="q">${idx + 1}. ${escapeHtml(q.text)}</div><div class="a">${escapeHtml(formatAnswer(r.answers[q.id]))}</div>`;
-      body.appendChild(item);
-    });
-    card.querySelector('[data-role="del"]').onclick = () => {
-      if (!confirm('Удалить ответ?')) return;
-      const d = loadData();
-      d.responses = d.responses.filter(x => x.id !== r.id);
-      saveData(d);
-      refreshAll();
-    };
-    card.querySelector('[data-role="edit"]').onclick = () => openEditResponse(r.id);
-    grid.appendChild(card);
-  });
-}
-
-function openEditResponse(responseId) {
-  const data = loadData();
-  const r = data.responses.find(x => x.id === responseId);
-  if (!r) return;
-  const survey = data.surveys.find(s => s.id === r.surveyId);
-  if (!survey) return;
-  const container = document.createElement('div');
-  container.style.cssText = 'position:fixed;inset:0;background:rgba(32,33,36,0.5);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px;';
-  const modal = document.createElement('div');
-  modal.style.cssText = 'background:#fff;border-radius:8px;padding:20px;max-width:600px;width:100%;max-height:90vh;overflow-y:auto;';
-  let inner = `<h3 style="margin:0 0 16px;font-size:16px;font-weight:500;">Редактирование ответа</h3>`;
-  survey.questions.forEach((q, idx) => {
-    inner += `<div class="question-block">`;
-    inner += `<div style="font-weight:500;margin-bottom:8px;font-size:13px">${idx + 1}. ${escapeHtml(q.text)}</div>`;
-    const cur = r.answers[q.id];
-    if (q.type === 'open') {
-      inner += `<input type="text" data-qid="${q.id}" data-etype="open" value="${escapeHtml(cur || '')}" style="margin:0;width:100%;padding:9px 12px;border:1px solid #dadce0;border-radius:4px">`;
-    } else if (q.type === 'semi') {
-      const curArr = Array.isArray(cur) ? cur : (cur ? [cur] : []);
-      if (q.multi) {
-        q.options.forEach(o => {
-          inner += `<label style="display:flex;align-items:center;gap:8px;padding:6px 0"><input type="checkbox" value="${escapeHtml(o)}" data-qid="${q.id}" data-etype="semi-multi" ${curArr.includes(o) ? 'checked' : ''}> ${escapeHtml(o)}</label>`;
+        const body = card.querySelector('.answer-card-body');
+        survey.questions.forEach((q, idx) => {
+          const item = document.createElement('div');
+          item.className = 'answer-item';
+          item.innerHTML = `<div class="q">${idx + 1}. ${escapeHtml(q.text)}</div><div class="a">${escapeHtml(formatAnswer(r.answers[q.id]))}</div>`;
+          body.appendChild(item);
         });
-      } else {
-        q.options.forEach(o => {
-          inner += `<label style="display:flex;align-items:center;gap:8px;padding:6px 0"><input type="radio" name="er_${r.id}_${q.id}" value="${escapeHtml(o)}" data-qid="${q.id}" data-etype="semi-single" ${curArr.includes(o) ? 'checked' : ''}> ${escapeHtml(o)}</label>`;
-        });
-      }
-      const ownVal = curArr.find(v => !q.options.includes(v)) || '';
-      inner += `<input type="text" data-qid="${q.id}" data-etype="semi-own" value="${escapeHtml(ownVal)}" placeholder="Свой вариант" style="margin-top:8px;margin-bottom:0;width:100%;padding:9px 12px;border:1px solid #dadce0;border-radius:4px">`;
-    } else {
-      const curArr = Array.isArray(cur) ? cur : (cur ? [cur] : []);
-      if (q.multi) {
-        q.options.forEach(o => {
-          inner += `<label style="display:flex;align-items:center;gap:8px;padding:6px 0"><input type="checkbox" value="${escapeHtml(o)}" data-qid="${q.id}" data-etype="closed-multi" ${curArr.includes(o) ? 'checked' : ''}> ${escapeHtml(o)}</label>`;
-        });
-      } else {
-        q.options.forEach(o => {
-          inner += `<label style="display:flex;align-items:center;gap:8px;padding:6px 0"><input type="radio" name="er_${r.id}_${q.id}" value="${escapeHtml(o)}" data-qid="${q.id}" data-etype="closed-single" ${curArr.includes(o) ? 'checked' : ''}> ${escapeHtml(o)}</label>`;
-        });
-      }
+        card.querySelector('[data-role="del"]').onclick = () => {
+          if (!confirm('Удалить ответ?')) return;
+          const d = loadData();
+          d.responses = d.responses.filter(x => x.id !== r.id);
+          saveData(d);
+          refreshAll();
+        };
+        card.querySelector('[data-role="edit"]').onclick = () => openEditResponse(r.id);
+        grid.appendChild(card);
+      });
     }
-    inner += '</div>';
-  });
-  inner += `<div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end"><button class="secondary" data-role="cancel">Отмена</button><button data-role="save">Сохранить</button></div>`;
-  modal.innerHTML = inner;
-  container.appendChild(modal);
-  document.body.appendChild(container);
-  modal.querySelector('[data-role="cancel"]').onclick = () => document.body.removeChild(container);
-  modal.querySelector('[data-role="save"]').onclick = () => {
-    const answers = {};
-    survey.questions.forEach(q => {
-      if (q.type === 'open') {
-        const el = modal.querySelector(`input[data-qid="${q.id}"][data-etype="open"]`);
-        answers[q.id] = el ? el.value.trim() : '';
-      } else if (q.type === 'semi') {
-        const own = modal.querySelector(`input[data-qid="${q.id}"][data-etype="semi-own"]`);
-        const ownVal = own ? own.value.trim() : '';
-        if (q.multi) {
-          const els = modal.querySelectorAll(`input[data-qid="${q.id}"][data-etype="semi-multi"]:checked`);
-          const arr = Array.from(els).map(e => e.value);
-          if (ownVal) arr.push(ownVal);
-          answers[q.id] = arr;
+
+    function openEditResponse(responseId) {
+      const data = loadData();
+      const r = data.responses.find(x => x.id === responseId);
+      if (!r) return;
+      const survey = data.surveys.find(s => s.id === r.surveyId);
+      if (!survey) return;
+      const container = document.createElement('div');
+      container.style.cssText = 'position:fixed;inset:0;background:rgba(32,33,36,0.5);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px;';
+      const modal = document.createElement('div');
+      modal.style.cssText = 'background:#fff;border-radius:8px;padding:20px;max-width:600px;width:100%;max-height:90vh;overflow-y:auto;';
+      let inner = `<h3 style="margin:0 0 16px;font-size:16px;font-weight:500;">Редактирование ответа</h3>`;
+      survey.questions.forEach((q, idx) => {
+        inner += `<div class="question-block">`;
+        inner += `<div style="font-weight:500;margin-bottom:8px;font-size:13px">${idx + 1}. ${escapeHtml(q.text)}</div>`;
+        const cur = r.answers[q.id];
+        const curArr = Array.isArray(cur) ? cur : (cur ? [cur] : []);
+        if (q.type === 'open') {
+          inner += `<input type="text" data-qid="${q.id}" data-etype="open" value="${escapeHtml(cur || '')}" style="margin:0;width:100%;padding:9px 12px;border:1px solid #dadce0;border-radius:4px">`;
+        } else if (q.type === 'semi') {
+          if (q.multi) {
+            q.options.forEach(o => {
+              inner += `<label style="display:flex;align-items:center;gap:8px;padding:6px 0"><input type="checkbox" value="${escapeHtml(o)}" data-qid="${q.id}" data-etype="semi-multi" ${curArr.includes(o) ? 'checked' : ''}> ${escapeHtml(o)}</label>`;
+            });
+          } else {
+            q.options.forEach(o => {
+              inner += `<label style="display:flex;align-items:center;gap:8px;padding:6px 0"><input type="radio" name="er_${r.id}_${q.id}" value="${escapeHtml(o)}" data-qid="${q.id}" data-etype="semi-single" ${curArr.includes(o) ? 'checked' : ''}> ${escapeHtml(o)}</label>`;
+            });
+          }
+          const ownVal = curArr.find(v => !q.options.includes(v)) || '';
+          inner += `<input type="text" data-qid="${q.id}" data-etype="semi-own" value="${escapeHtml(ownVal)}" placeholder="Свой вариант" style="margin-top:8px;margin-bottom:0;width:100%;padding:9px 12px;border:1px solid #dadce0;border-radius:4px">`;
         } else {
-          const el = modal.querySelector(`input[data-qid="${q.id}"][data-etype="semi-single"]:checked`);
-          answers[q.id] = ownVal || (el ? el.value : '');
+          if (q.multi) {
+            q.options.forEach(o => {
+              inner += `<label style="display:flex;align-items:center;gap:8px;padding:6px 0"><input type="checkbox" value="${escapeHtml(o)}" data-qid="${q.id}" data-etype="closed-multi" ${curArr.includes(o) ? 'checked' : ''}> ${escapeHtml(o)}</label>`;
+            });
+          } else {
+            q.options.forEach(o => {
+              inner += `<label style="display:flex;align-items:center;gap:8px;padding:6px 0"><input type="radio" name="er_${r.id}_${q.id}" value="${escapeHtml(o)}" data-qid="${q.id}" data-etype="closed-single" ${curArr.includes(o) ? 'checked' : ''}> ${escapeHtml(o)}</label>`;
+            });
+          }
         }
-      } else {
-        if (q.multi) {
-          const els = modal.querySelectorAll(`input[data-qid="${q.id}"][data-etype="closed-multi"]:checked`);
-          answers[q.id] = Array.from(els).map(e => e.value);
-        } else {
-          const el = modal.querySelector(`input[data-qid="${q.id}"][data-etype="closed-single"]:checked`);
-          answers[q.id] = el ? el.value : '';
-        }
-      }
-    });
-    const d = loadData();
-    const target = d.responses.find(x => x.id === responseId);
-    if (target) target.answers = answers;
-    saveData(d);
-    document.body.removeChild(container);
-    refreshAll();
-  };
-}
+        inner += '</div>';
+      });
+      inner += `<div style="display:flex;gap:8px;margin-top:16px;justify-content:flex-end"><button class="secondary" data-role="cancel">Отмена</button><button data-role="save">Сохранить</button></div>`;
+      modal.innerHTML = inner;
+      container.appendChild(modal);
+      document.body.appendChild(container);
+      modal.querySelector('[data-role="cancel"]').onclick = () => document.body.removeChild(container);
+      modal.querySelector('[data-role="save"]').onclick = () => {
+        const answers = {};
+        survey.questions.forEach(q => {
+          if (q.type === 'open') {
+            const el = modal.querySelector(`input[data-qid="${q.id}"][data-etype="open"]`);
+            answers[q.id] = el ? el.value.trim() : '';
+          } else if (q.type === 'semi') {
+            const own = modal.querySelector(`input[data-qid="${q.id}"][data-etype="semi-own"]`);
+            const ownVal = own ? own.value.trim() : '';
+            if (q.multi) {
+              const els = modal.querySelectorAll(`input[data-qid="${q.id}"][data-etype="semi-multi"]:checked`);
+              const arr = Array.from(els).map(e => e.value);
+              if (ownVal) arr.push(ownVal);
+              answers[q.id] = arr;
+            } else {
+              const el = modal.querySelector(`input[data-qid="${q.id}"][data-etype="semi-single"]:checked`);
+              answers[q.id] = ownVal || (el ? el.value : '');
+            }
+          } else {
+            if (q.multi) {
+              const els = modal.querySelectorAll(`input[data-qid="${q.id}"][data-etype="closed-multi"]:checked`);
+              answers[q.id] = Array.from(els).map(e => e.value);
+            } else {
+              const el = modal.querySelector(`input[data-qid="${q.id}"][data-etype="closed-single"]:checked`);
+              answers[q.id] = el ? el.value : '';
+            }
+          }
+        });
+        const d = loadData();
+        const target = d.responses.find(x => x.id === responseId);
+        if (target) target.answers = answers;
+        saveData(d);
+        document.body.removeChild(container);
+        refreshAll();
+      };
+    }
 
-// ================= РЕЗУЛЬТАТЫ =================
-function smartColors(labels, values) {
-  const palettes = [['#1a73e8','#4285f4','#669df6','#8ab4f8','#aecbfa'],['#34a853','#5bb974','#7bd389','#a8e6b3','#c6f0cd'],['#ea4335','#f28b82','#f6aea9','#fbc9c6','#fde3e1'],['#fbbc04','#fdd663','#fbe38a','#fcefb8','#fef7e0'],['#9334e6','#b06fe9','#c99bec','#ddbdf2','#eee1f8']];
-  const max = Math.max(...values, 1);
-  return labels.map((_, i) => {
-    const intensity = Math.max(0.35, Math.min(1, (values[i] || 0) / max));
-    const palette = palettes[i % palettes.length];
-    return palette[Math.min(palette.length - 1, Math.floor((1 - intensity) * (palette.length - 1)))];
-  });
-}
+    // ================= РЕЗУЛЬТАТЫ (компактно) =================
+    function smartColors(labels, values) {
+      const palettes = [['#1a73e8', '#4285f4', '#669df6', '#8ab4f8', '#aecbfa'], ['#34a853', '#5bb974', '#7bd389', '#a8e6b3', '#c6f0cd'], ['#ea4335', '#f28b82', '#f6aea9', '#fbc9c6', '#fde3e1'], ['#fbbc04', '#fdd663', '#fbe38a', '#fcefb8', '#fef7e0'], ['#9334e6', '#b06fe9', '#c99bec', '#ddbdf2', '#eee1f8']];
+      const max = Math.max(...values, 1);
+      return labels.map((_, i) => {
+        const intensity = Math.max(0.35, Math.min(1, (values[i] || 0) / max));
+        const palette = palettes[i % palettes.length];
+        return palette[Math.min(palette.length - 1, Math.floor((1 - intensity) * (palette.length - 1)))];
+      });
+    }
 
-function truncate(s, m) { if (!s) return ''; s = String(s); return s.length > m ? s.slice(0, m - 1) + '…' : s; }
+    function truncate(s, m) { if (!s) return ''; s = String(s); return s.length > m ? s.slice(0, m - 1) + '…' : s; }
 
-function renderResults() {
-  const sId = document.getElementById('resultSurveySelect').value;
-  const data = loadData();
-  const survey = data.surveys.find(s => s.id === sId);
-  const summaryBox = document.getElementById('resultSummary');
-  const container = document.getElementById('resultsContainer');
-  state.charts.forEach(c => { try { c.destroy(); } catch (e) {} });
-  state.charts = [];
-  if (!survey) { summaryBox.innerHTML = ''; container.innerHTML = '<p class="muted">Выберите анкету</p>'; return; }
-  const responses = data.responses.filter(r => r.surveyId === sId);
-  summaryBox.innerHTML = `
+    function renderResults() {
+      const resSel = document.getElementById('resultSurveySelect');
+      const sId = resSel ? resSel.value : '';
+      const data = loadData();
+      const survey = data.surveys.find(s => s.id === sId);
+      const summaryBox = document.getElementById('resultSummary');
+      const container = document.getElementById('resultsContainer');
+      state.charts.forEach(c => { try { c.destroy(); } catch (e) { } });
+      state.charts = [];
+      if (!survey) { summaryBox.innerHTML = ''; container.innerHTML = '<p class="muted">Выберите анкету</p>'; return; }
+      const responses = data.responses.filter(r => r.surveyId === sId);
+      const botsUsed = new Set(responses.filter(r => r.source === 'bot').map(r => r.botId)).size;
+      const humans = responses.filter(r => r.source !== 'bot').length;
+      summaryBox.innerHTML = `
     <div class="summary-card"><div class="label">Ответов</div><div class="value">${responses.length}</div></div>
     <div class="summary-card"><div class="label">Вопросов</div><div class="value">${survey.questions.length}</div></div>
+    <div class="summary-card"><div class="label">Ботов</div><div class="value">${botsUsed}</div></div>
+    <div class="summary-card"><div class="label">Людей</div><div class="value">${humans}</div></div>
   `;
-  if (!responses.length) { container.innerHTML = '<p class="muted">Нет ответов по этой анкете</p>'; return; }
-  container.innerHTML = '';
-  const chartType = document.getElementById('chartType').value;
-  const isCircular = chartType === 'doughnut' || chartType === 'pie' || chartType === 'polarArea';
-  survey.questions.forEach((q, idx) => {
-    const block = document.createElement('div');
-    block.className = 'result-block';
-    block.innerHTML = `
+      if (!responses.length) { container.innerHTML = '<p class="muted">Нет ответов по этой анкете</p>'; return; }
+      container.innerHTML = '';
+      const chartType = document.getElementById('chartType').value;
+      const isCircular = chartType === 'doughnut' || chartType === 'pie' || chartType === 'polarArea';
+      survey.questions.forEach((q, idx) => {
+        const block = document.createElement('div');
+        block.className = 'result-block';
+        const typeLabel = q.type === 'open' ? 'текстовый' : (q.type === 'semi' ? 'варианты + свой' : 'варианты');
+        block.innerHTML = `
       <div class="result-header">
         <div class="qnum">${idx + 1}</div>
         <h3>${escapeHtml(q.text)}</h3>
+        <span class="qbadge">${typeLabel}</span>
       </div>
       <div class="result-body">
         <div class="chart-wrap"><div class="chart-canvas-wrap"><canvas></canvas></div></div>
         <div class="answers-wrap"><div class="answers-title">Ответы</div><div class="answers-list"></div></div>
       </div>
     `;
-    container.appendChild(block);
-    const counts = {};
-    responses.forEach(r => {
-      const a = r.answers[q.id];
-      if (Array.isArray(a)) a.forEach(v => { if (v) counts[v] = (counts[v] || 0) + 1; });
-      else if (a) counts[a] = (counts[a] || 0) + 1;
-    });
-    let labels, values;
-    if (q.type === 'open' || q.type === 'semi') {
-      const arr = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8);
-      labels = arr.map(x => truncate(x[0], 22));
-      values = arr.map(x => x[1]);
-    } else {
-      labels = q.options.map(o => truncate(o, 22));
-      values = q.options.map(l => counts[l] || 0);
-    }
-    const canvas = block.querySelector('canvas');
-    if (!labels.length || values.every(v => v === 0)) {
-      block.querySelector('.chart-canvas-wrap').innerHTML = '<div class="empty-chart">Нет данных</div>';
-    } else {
-      const ctx = canvas.getContext('2d');
-      const chart = new Chart(ctx, {
-        type: chartType === 'horizontalBar' ? 'bar' : chartType,
-        data: {
-          labels,
-          datasets: [{
-            label: 'Количество',
-            data: values,
-            backgroundColor: smartColors(labels, values),
-            borderColor: isCircular ? '#fff' : 'transparent',
-            borderWidth: isCircular ? 2 : 0,
-            borderRadius: isCircular ? 0 : 4,
-            maxBarThickness: 40
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          indexAxis: chartType === 'horizontalBar' ? 'y' : 'x',
-          plugins: {
-            legend: { display: isCircular, position: 'bottom', labels: { font: { size: 11 }, boxWidth: 10, boxHeight: 10, usePointStyle: true } },
-            tooltip: { backgroundColor: 'rgba(32,33,36,0.9)', padding: 10, cornerRadius: 6 }
-          },
-          scales: isCircular ? {} : {
-            y: { beginAtZero: true, ticks: { precision: 0, font: { size: 10 } }, grid: { color: '#e8eaed' } },
-            x: { grid: { display: false }, ticks: { font: { size: 10 }, autoSkip: true, maxRotation: 45, minRotation: 0 } }
-          }
+        container.appendChild(block);
+        const counts = {};
+        responses.forEach(r => {
+          const a = r.answers[q.id];
+          if (Array.isArray(a)) a.forEach(v => { if (v) counts[v] = (counts[v] || 0) + 1; });
+          else if (a) counts[a] = (counts[a] || 0) + 1;
+        });
+        let labels, values;
+        if (q.type === 'open' || q.type === 'semi') {
+          const arr = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 8);
+          labels = arr.map(x => truncate(x[0], 20));
+          values = arr.map(x => x[1]);
+        } else {
+          labels = q.options.map(o => truncate(o, 20));
+          values = q.options.map(l => counts[l] || 0);
         }
-      });
-      state.charts.push(chart);
-    }
-    const ansList = block.querySelector('.answers-list');
-    responses.slice().reverse().forEach(r => {
-      const row = document.createElement('div');
-      row.className = 'answer-row';
-      const src = botAvatar(data, r.botId);
-      row.innerHTML = `
-        <div class="avatar" style="width:28px;height:28px"><img src="${src}" alt=""></div>
+        const canvas = block.querySelector('canvas');
+        if (!labels.length || values.every(v => v === 0)) {
+          block.querySelector('.chart-canvas-wrap').innerHTML = '<div class="empty-chart">Нет данных</div>';
+        } else {
+          const ctx = canvas.getContext('2d');
+          const chart = new Chart(ctx, {
+            type: chartType === 'horizontalBar' ? 'bar' : chartType,
+            data: {
+              labels,
+              datasets: [{
+                label: 'Количество',
+                data: values,
+                backgroundColor: smartColors(labels, values),
+                borderColor: isCircular ? '#fff' : 'transparent',
+                borderWidth: isCircular ? 2 : 0,
+                borderRadius: isCircular ? 0 : 4,
+                maxBarThickness: 28
+              }]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              indexAxis: chartType === 'horizontalBar' ? 'y' : 'x',
+              plugins: {
+                legend: { display: isCircular, position: 'bottom', labels: { font: { size: 10 }, boxWidth: 8, boxHeight: 8, usePointStyle: true, padding: 6 } },
+                tooltip: { backgroundColor: 'rgba(32,33,36,0.9)', padding: 8, cornerRadius: 6 }
+              },
+              scales: isCircular ? {} : {
+                y: { beginAtZero: true, ticks: { precision: 0, font: { size: 9 } }, grid: { color: '#e8eaed' } },
+                x: { grid: { display: false }, ticks: { font: { size: 9 }, autoSkip: true, maxRotation: 45, minRotation: 0 } }
+              }
+            }
+          });
+          state.charts.push(chart);
+        }
+        // Список ответов: показываем первые 6, остальное — по кнопке
+        const ansList = block.querySelector('.answers-list');
+        const rows = responses.slice().reverse();
+        const VISIBLE = 6;
+        const makeRow = (r) => {
+          const row = document.createElement('div');
+          row.className = 'answer-row';
+          const src = botAvatar(data, r.botId);
+          row.innerHTML = `
+        <div class="avatar"><img src="${src}" alt=""></div>
         <div class="answer-content">
           <div class="q">${escapeHtml(r.botName)}</div>
           <div class="a">${escapeHtml(formatAnswer(r.answers[q.id]))}</div>
         </div>
       `;
-      ansList.appendChild(row);
-    });
-  });
-}
-
-// ================= ВКЛАДКИ =================
-function switchTab(tab) {
-  ['surveys', 'allSurveys', 'bots', 'responses', 'results'].forEach(t => {
-    const el = document.getElementById('tab-' + t);
-    if (!el) return;
-    el.style.display = t === tab ? '' : 'none';
-    el.classList.toggle('tab-hidden', t !== tab);
-  });
-  if (tab === 'results') renderResults();
-  if (tab === 'responses') renderResponsesEdit();
-  if (tab === 'bots') { renderBotList(); updateSelectedBotsUI(); }
-  if (tab === 'allSurveys') renderAllSurveys();
-  if (tab === 'surveys') renderSurveyList();
-}
-
-function refreshAll() {
-  renderSurveyList();
-  renderAllSurveys();
-  renderBotList();
-  refreshSelects();
-  updateStats();
-}
-
-// ================= УМНЫЙ ИМПОРТ АНКЕТЫ ИЗ ТЕКСТА =================
-const IMPORT_TITLE_RE = /^(?:анкета|опрос|тест|форма|вопросник)\s*[—–:-]\s*(.+)$/i;
-const IMPORT_NUMBERED_RE = /^\s*(?:вопрос\s*)?(\d{1,3})\s*[).:\-—–]\s+(.+)$/i;
-const IMPORT_BULLET_RE = /^\s*(?:[-–—*•·○●▪◦]|[a-zа-яё][).])\s+(.+)$/i;
-const IMPORT_MULTI_RE = /(несколько|выбер\w*\s+(?:все|нужные|подходящие)|отметьте\s+все|множественный|один\s+или\s+более)/i;
-const IMPORT_OWN_RE = /(свой\s+вариант|свободн\w+\s+ответ|другое|иное)/i;
-const IMPORT_OWN_OPTION_RE = /^(?:другое|свой\s+вариант|иное|свой\s+ответ)/i;
-
-function importLooksLikeQuestion(line) {
-  const l = String(line || '').trim();
-  if (!l) return false;
-  if (l.endsWith('?')) return true;
-  if (/^вопрос\s*\d*\s*[:.]\s*/i.test(l)) return true;
-  if (IMPORT_NUMBERED_RE.test(l)) return true;
-  return false;
-}
-
-function importSplitOptions(s) {
-  const seen = new Set();
-  return String(s || '')
-    .split(/\s*[;,|]\s*|\s*\/\s*/)
-    .map(p => p.replace(/^\s*(?:[-–—*•·○●▪◦]|[a-zа-яё][).])\s+/i, '').replace(/[\s.,;:]+$/, '').trim())
-    .filter(p => p && p.length <= 80)
-    .filter(p => {
-      const k = p.toLowerCase();
-      if (seen.has(k)) return false;
-      seen.add(k);
-      return true;
-    })
-    .slice(0, 20);
-}
-
-function importExtractInline(cur) {
-  let m = cur.text.match(/(?:варианты(?:\s+ответов)?|ответы)\s*[—–:-]\s*(.+)$/i);
-  if (m) {
-    const opts = importSplitOptions(m[1]);
-    if (opts.length >= 2) {
-      cur.options.push(...opts);
-      cur.text = cur.text.slice(0, m.index).trim().replace(/[\s:—–-]+$/, '');
-      return;
-    }
-  }
-  m = cur.text.match(/\(([^()]{2,120})\)\s*$/);
-  if (m) {
-    const parts = importSplitOptions(m[1]);
-    if (parts.length >= 2) {
-      cur.options.push(...parts);
-      cur.text = cur.text.slice(0, m.index).trim().replace(/[\s:,]+$/, '');
-      return;
-    }
-  }
-  const ci = cur.text.lastIndexOf(':');
-  if (ci > 2) {
-    const tail = cur.text.slice(ci + 1);
-    if (/[/,;|]/.test(tail)) {
-      const parts = importSplitOptions(tail);
-      if (parts.length >= 2) {
-        cur.options.push(...parts);
-        cur.text = cur.text.slice(0, ci).trim();
-        return;
-      }
-    }
-  }
-  m = cur.text.match(/([\wа-яё]+(?:\s+[\wа-яё]+)?(?:\s*\/\s*[\wа-яё]+(?:\s+[\wа-яё]+)?)+)\s*$/i);
-  if (m) {
-    const parts = importSplitOptions(m[1]);
-    if (parts.length >= 2) {
-      cur.options.push(...parts);
-      cur.text = cur.text.slice(0, m.index).trim().replace(/[\s:]+$/, '');
-    }
-  }
-}
-
-function importParseLines(lines) {
-  const questions = [];
-  let cur = null;
-  const flush = () => {
-    if (!cur) return;
-    const c = cur;
-    cur = null;
-    const text = c.text.replace(/\s+/g, ' ').trim().replace(/[\s:]+$/, '');
-    if (!text) return;
-    const options = [];
-    const seen = new Set();
-    c.options.forEach(o => {
-      const clean = String(o || '').replace(/[\s.,;:]+$/, '').trim();
-      const k = clean.toLowerCase();
-      if (clean && clean.length <= 80 && !seen.has(k)) { seen.add(k); options.push(clean); }
-    });
-    const multi = c.multi || IMPORT_MULTI_RE.test(text);
-    let type = 'open';
-    if (options.length >= 2) {
-      type = (IMPORT_OWN_RE.test(text) || options.some(o => IMPORT_OWN_OPTION_RE.test(o))) ? 'semi' : 'closed';
-    } else {
-      const sm = text.match(/от\s*1\s*до\s*(\d{1,2})/i);
-      if (sm || /(?:оцените|поставьте\s+оценку|шкал[аеыу])/i.test(text)) {
-        const n = sm ? Math.min(10, Math.max(3, parseInt(sm[1], 10))) : 5;
-        const scale = Array.from({ length: n }, (_, i) => String(i + 1));
-        questions.push({ id: 'q_' + uid(), text, type: 'closed', multi: false, options: scale });
-        return;
-      }
-    }
-    questions.push({ id: 'q_' + uid(), text, type, multi, options });
-  };
-
-  for (const rawLine of lines) {
-    const line = String(rawLine || '').trim();
-    if (!line) continue;
-    const checkboxMulti = /^\[\s*[xхv]?\s*\]/i.test(line);
-    const text = line.replace(/^\[\s*[xхv]?\s*\]\s*/i, '').trim();
-    if (!text) continue;
-
-    const vm = text.match(/^(?:варианты(?:\s+ответов)?|ответы)\s*[—–:-]\s*(.+)$/i);
-    if (vm && cur) {
-      cur.options.push(...importSplitOptions(vm[1]));
-      continue;
+          return row;
+        };
+        rows.slice(0, VISIBLE).forEach(r => ansList.appendChild(makeRow(r)));
+        if (rows.length > VISIBLE) {
+          const moreBtn = document.createElement('button');
+          moreBtn.className = 'secondary sm';
+          moreBtn.style.marginTop = '6px';
+          moreBtn.textContent = `Показать все (${rows.length})`;
+          let expanded = false;
+          moreBtn.onclick = () => {
+            expanded = !expanded;
+            ansList.innerHTML = '';
+            (expanded ? rows : rows.slice(0, VISIBLE)).forEach(r => ansList.appendChild(makeRow(r)));
+            moreBtn.textContent = expanded ? 'Свернуть' : `Показать все (${rows.length})`;
+          };
+          ansList.parentElement.appendChild(moreBtn);
+        }
+      });
     }
 
-    const nm = text.match(IMPORT_NUMBERED_RE);
-    if (nm) {
-      const rest = nm[2].trim();
-      if (!cur && !rest.endsWith('?') && questions.length && rest.length <= 40) {
-        questions[questions.length - 1].options.push(rest);
-        continue;
-      }
-      flush();
-      cur = { text: rest, options: [], multi: checkboxMulti || IMPORT_MULTI_RE.test(rest) };
-      importExtractInline(cur);
-      continue;
+    // ================= ВКЛАДКИ =================
+    function switchTab(tab) {
+      ['surveys', 'allSurveys', 'bots', 'responses', 'results'].forEach(t => {
+        const el = document.getElementById('tab-' + t);
+        if (!el) return;
+        el.style.display = t === tab ? '' : 'none';
+        el.classList.toggle('tab-hidden', t !== tab);
+      });
+      if (tab === 'results') renderResults();
+      if (tab === 'responses') renderResponsesEdit();
+      if (tab === 'bots') { renderBotList(); updateSelectedBotsUI(); }
+      if (tab === 'allSurveys') renderAllSurveys();
+      if (tab === 'surveys') renderSurveyList();
     }
 
-    const bm = text.match(IMPORT_BULLET_RE);
-    if (bm) {
-      const opt = bm[1].trim();
-      if (cur) cur.options.push(opt);
-      else if (questions.length) questions[questions.length - 1].options.push(opt);
-      continue;
+    function refreshAll() {
+      renderSurveyList();
+      renderAllSurveys();
+      renderBotList();
+      refreshSelects();
+      updateStats();
+      if (!document.getElementById('tab-results').classList.contains('tab-hidden')) renderResults();
     }
 
-    const wm = text.match(/^вопрос\s*\d*\s*[:.]\s*(.+)$/i);
-    if (wm) {
-      flush();
-      cur = { text: wm[1].trim(), options: [], multi: checkboxMulti || IMPORT_MULTI_RE.test(wm[1]) };
-      importExtractInline(cur);
-      continue;
+    // ================= УМНЫЙ ИМПОРТ АНКЕТЫ ИЗ ТЕКСТА =================
+    const IMPORT_TITLE_RE = /^(?:анкета|опрос|тест|форма|вопросник)\s*[—–:-]\s*(.+)$/i;
+    const IMPORT_NUMBERED_RE = /^\s*(?:вопрос\s*)?(\d{1,3})\s*[).:\-—–]\s+(.+)$/i;
+    const IMPORT_BULLET_RE = /^\s*(?:[-–—*•·○●▪◦]|[a-zа-яё][).])\s+(.+)$/i;
+    const IMPORT_MULTI_RE = /(несколько|выбер\w*\s+(?:все|нужные|подходящие)|отметьте\s+все|множественный|один\s+или\s+более)/i;
+    const IMPORT_OWN_RE = /(свой\s+вариант|свободн\w+\s+ответ|другое|иное)/i;
+    const IMPORT_OWN_OPTION_RE = /^(?:другое|свой\s+вариант|иное|свой\s+ответ)/i;
+
+    function importLooksLikeQuestion(line) {
+      const l = String(line || '').trim();
+      if (!l) return false;
+      if (l.endsWith('?')) return true;
+      if (/^вопрос\s*\d*\s*[:.]\s*/i.test(l)) return true;
+      if (IMPORT_NUMBERED_RE.test(l)) return true;
+      return false;
     }
 
-    if (text.endsWith('?')) {
-      flush();
-      cur = { text: text.replace(/\?+\s*$/, '?'), options: [], multi: checkboxMulti || IMPORT_MULTI_RE.test(text) };
-      importExtractInline(cur);
-      continue;
+    function importSplitOptions(s) {
+      const seen = new Set();
+      return String(s || '')
+        .split(/\s*[;,|]\s*|\s*\/\s*/)
+        .map(p => p.replace(/^\s*(?:[-–—*•·○●▪◦]|[a-zа-яё][).])\s+/i, '').replace(/[\s.,;:]+$/, '').trim())
+        .filter(p => p && p.length <= 80)
+        .filter(p => {
+          const k = p.toLowerCase();
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        })
+        .slice(0, 20);
     }
 
-    if (cur) {
-      if (text.length <= 60) {
-        cur.options.push(text);
-      } else if (cur.options.length === 0) {
-        cur.text += ' ' + text;
-      }
-    }
-  }
-  flush();
-  return questions;
-}
-
-function parseSurveySections(raw) {
-  const lines = String(raw || '').replace(/\r/g, '').split('\n').map(l => l.trim());
-  const sections = [];
-  let cur = { title: '', lines: [] };
-  const flushSection = () => {
-    if (cur.title || cur.lines.join('').trim()) sections.push(cur);
-  };
-  for (const line of lines) {
-    const tm = line.match(IMPORT_TITLE_RE);
-    if (tm) {
-      flushSection();
-      cur = { title: tm[1].trim(), lines: [] };
-      continue;
-    }
-    cur.lines.push(line);
-  }
-  flushSection();
-
-  return sections
-    .map(sec => {
-      let title = sec.title;
-      let body = sec.lines;
-      if (!title) {
-        const fi = body.findIndex(l => l);
-        if (fi > -1 && !importLooksLikeQuestion(body[fi]) && body[fi].length <= 80) {
-          title = body[fi].replace(/[\s:—–-]+$/, '');
-          body = body.slice(fi + 1);
+    function importExtractInline(cur) {
+      let m = cur.text.match(/(?:варианты(?:\s+ответов)?|ответы)\s*[—–:-]\s*(.+)$/i);
+      if (m) {
+        const opts = importSplitOptions(m[1]);
+        if (opts.length >= 2) {
+          cur.options.push(...opts);
+          cur.text = cur.text.slice(0, m.index).trim().replace(/[\s:—–-]+$/, '');
+          return;
         }
       }
-      return { title: title || 'Импортированная анкета', questions: importParseLines(body) };
-    })
-    .filter(s => s.questions.length);
-}
+      m = cur.text.match(/\(([^()]{2,120})\)\s*$/);
+      if (m) {
+        const parts = importSplitOptions(m[1]);
+        if (parts.length >= 2) {
+          cur.options.push(...parts);
+          cur.text = cur.text.slice(0, m.index).trim().replace(/[\s:,]+$/, '');
+          return;
+        }
+      }
+      const ci = cur.text.lastIndexOf(':');
+      if (ci > 2) {
+        const tail = cur.text.slice(ci + 1);
+        if (/[/,;|]/.test(tail)) {
+          const parts = importSplitOptions(tail);
+          if (parts.length >= 2) {
+            cur.options.push(...parts);
+            cur.text = cur.text.slice(0, ci).trim();
+            return;
+          }
+        }
+      }
+      m = cur.text.match(/([\wа-яё]+(?:\s+[\wа-яё]+)?(?:\s*\/\s*[\wа-яё]+(?:\s+[\wа-яё]+)?)+)\s*$/i);
+      if (m) {
+        const parts = importSplitOptions(m[1]);
+        if (parts.length >= 2) {
+          cur.options.push(...parts);
+          cur.text = cur.text.slice(0, m.index).trim().replace(/[\s:]+$/, '');
+        }
+      }
+    }
 
-let importParsed = null;
+    function importParseLines(lines) {
+      const questions = [];
+      let cur = null;
+      const flush = () => {
+        if (!cur) return;
+        const c = cur;
+        cur = null;
+        const text = c.text.replace(/\s+/g, ' ').trim().replace(/[\s:]+$/, '');
+        if (!text) return;
+        const options = [];
+        const seen = new Set();
+        c.options.forEach(o => {
+          const clean = String(o || '').replace(/[\s.,;:]+$/, '').trim();
+          const k = clean.toLowerCase();
+          if (clean && clean.length <= 80 && !seen.has(k)) { seen.add(k); options.push(clean); }
+        });
+        const multi = c.multi || IMPORT_MULTI_RE.test(text);
+        let type = 'open';
+        if (options.length >= 2) {
+          type = (IMPORT_OWN_RE.test(text) || options.some(o => IMPORT_OWN_OPTION_RE.test(o))) ? 'semi' : 'closed';
+        } else {
+          const sm = text.match(/от\s*1\s*до\s*(\d{1,2})/i);
+          if (sm || /(?:оцените|поставьте\s+оценку|шкал[аеыу])/i.test(text)) {
+            const n = sm ? Math.min(10, Math.max(3, parseInt(sm[1], 10))) : 5;
+            const scale = Array.from({ length: n }, (_, i) => String(i + 1));
+            questions.push({ id: 'q_' + uid(), text, type: 'closed', multi: false, options: scale });
+            return;
+          }
+        }
+        questions.push({ id: 'q_' + uid(), text, type, multi, options });
+      };
 
-function importSurveyFromText() {
-  const old = document.getElementById('importTextModal');
-  if (old) old.remove();
-  const wrap = document.createElement('div');
-  wrap.id = 'importTextModal';
-  wrap.style.cssText = 'position:fixed;inset:0;background:rgba(32,33,36,0.5);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px;';
-  wrap.innerHTML = `
+      for (const rawLine of lines) {
+        const line = String(rawLine || '').trim();
+        if (!line) continue;
+        const checkboxMulti = /^\[\s*[xхv]?\s*\]/i.test(line);
+        const text = line.replace(/^\[\s*[xхv]?\s*\]\s*/i, '').trim();
+        if (!text) continue;
+
+        const vm = text.match(/^(?:варианты(?:\s+ответов)?|ответы)\s*[—–:-]\s*(.+)$/i);
+        if (vm && cur) {
+          cur.options.push(...importSplitOptions(vm[1]));
+          continue;
+        }
+
+        const nm = text.match(IMPORT_NUMBERED_RE);
+        if (nm) {
+          const rest = nm[2].trim();
+          if (!cur && !rest.endsWith('?') && questions.length && rest.length <= 40) {
+            questions[questions.length - 1].options.push(rest);
+            continue;
+          }
+          flush();
+          cur = { text: rest, options: [], multi: checkboxMulti || IMPORT_MULTI_RE.test(rest) };
+          importExtractInline(cur);
+          continue;
+        }
+
+        const bm = text.match(IMPORT_BULLET_RE);
+        if (bm) {
+          const opt = bm[1].trim();
+          if (cur) cur.options.push(opt);
+          else if (questions.length) questions[questions.length - 1].options.push(opt);
+          continue;
+        }
+
+        const wm = text.match(/^вопрос\s*\d*\s*[:.]\s*(.+)$/i);
+        if (wm) {
+          flush();
+          cur = { text: wm[1].trim(), options: [], multi: checkboxMulti || IMPORT_MULTI_RE.test(wm[1]) };
+          importExtractInline(cur);
+          continue;
+        }
+
+        if (text.endsWith('?')) {
+          flush();
+          cur = { text: text.replace(/\?+\s*$/, '?'), options: [], multi: checkboxMulti || IMPORT_MULTI_RE.test(text) };
+          importExtractInline(cur);
+          continue;
+        }
+
+        if (cur) {
+          if (text.length <= 60) cur.options.push(text);
+          else if (cur.options.length === 0) cur.text += ' ' + text;
+        }
+      }
+      flush();
+      return questions;
+    }
+
+    function parseSurveySections(raw) {
+      const lines = String(raw || '').replace(/\r/g, '').split('\n').map(l => l.trim());
+      const sections = [];
+      let cur = { title: '', lines: [] };
+      const flushSection = () => {
+        if (cur.title || cur.lines.join('').trim()) sections.push(cur);
+      };
+      for (const line of lines) {
+        const tm = line.match(IMPORT_TITLE_RE);
+        if (tm) {
+          flushSection();
+          cur = { title: tm[1].trim(), lines: [] };
+          continue;
+        }
+        cur.lines.push(line);
+      }
+      flushSection();
+
+      return sections
+        .map(sec => {
+          let title = sec.title;
+          let body = sec.lines;
+          if (!title) {
+            const fi = body.findIndex(l => l);
+            if (fi > -1 && !importLooksLikeQuestion(body[fi]) && body[fi].length <= 80) {
+              title = body[fi].replace(/[\s:—–-]+$/, '');
+              body = body.slice(fi + 1);
+            }
+          }
+          return { title: title || 'Импортированная анкета', questions: importParseLines(body) };
+        })
+        .filter(s => s.questions.length);
+    }
+
+    let importParsed = null;
+
+    function importSurveyFromText() {
+      const old = document.getElementById('importTextModal');
+      if (old) old.remove();
+      const wrap = document.createElement('div');
+      wrap.id = 'importTextModal';
+      wrap.style.cssText = 'position:fixed;inset:0;background:rgba(32,33,36,0.5);display:flex;align-items:center;justify-content:center;z-index:1000;padding:16px;';
+      wrap.innerHTML = `
     <div style="background:#fff;border-radius:8px;padding:20px;max-width:680px;width:100%;max-height:90vh;overflow-y:auto;">
       <h3 style="margin:0 0 8px;font-size:16px;font-weight:500;">Импорт анкеты из текста</h3>
       <p class="muted" style="margin:0 0 12px;">Вставьте текст анкеты — система сама определит название, вопросы, типы и варианты ответов.</p>
@@ -1711,90 +2167,90 @@ function importSurveyFromText() {
       <div id="importPreview"></div>
       <div id="importActions" style="margin-top:12px;display:none;gap:8px;"></div>
     </div>`;
-  document.body.appendChild(wrap);
-  wrap.addEventListener('click', e => { if (e.target === wrap) closeImportModal(); });
-  setTimeout(() => { const ta = document.getElementById('importTextArea'); if (ta) ta.focus(); }, 50);
-}
+      document.body.appendChild(wrap);
+      wrap.addEventListener('click', e => { if (e.target === wrap) closeImportModal(); });
+      setTimeout(() => { const ta = document.getElementById('importTextArea'); if (ta) ta.focus(); }, 50);
+    }
 
-function closeImportModal() {
-  const el = document.getElementById('importTextModal');
-  if (el) el.remove();
-  importParsed = null;
-}
+    function closeImportModal() {
+      const el = document.getElementById('importTextModal');
+      if (el) el.remove();
+      importParsed = null;
+    }
 
-function runImportParse() {
-  const ta = document.getElementById('importTextArea');
-  const raw = ta ? ta.value : '';
-  if (!raw.trim()) { alert('Вставьте текст анкеты'); return; }
-  const parsed = parseSurveySections(raw);
-  if (!parsed.length) {
-    alert('Не удалось найти вопросы. Убедитесь, что вопросы заканчиваются знаком «?», начинаются с номера или слова «Вопрос».');
-    return;
-  }
-  importParsed = parsed;
-  const badge = t => `<span style="background:#e8f0fe;color:#1967d2;padding:2px 8px;border-radius:12px;font-size:11px;white-space:nowrap">${t}</span>`;
-  document.getElementById('importPreview').innerHTML = parsed.map((s, i) => {
-    const qHtml = s.questions.map((q, qi) => {
-      let type = q.type === 'open' ? 'текстовый' : (q.type === 'semi' ? 'варианты + свой' : 'варианты');
-      if (q.multi) type += ', несколько';
-      const opts = q.options.length
-        ? `<div class="muted" style="font-size:12px;margin:2px 0 0 22px">Варианты: ${escapeHtml(q.options.join(' · '))}</div>`
-        : '';
-      return `<div style="padding:8px 0;border-bottom:1px solid #f1f3f4"><strong>${qi + 1}.</strong> ${escapeHtml(q.text)} ${badge(type)}${opts}</div>`;
-    }).join('');
-    return `<div class="survey-builder" style="margin-top:12px"><div style="font-weight:500;margin-bottom:6px">${parsed.length > 1 ? (i + 1) + '. ' : ''}${escapeHtml(s.title)}</div>${qHtml}</div>`;
-  }).join('');
-  const acts = document.getElementById('importActions');
-  acts.innerHTML = `
+    function runImportParse() {
+      const ta = document.getElementById('importTextArea');
+      const raw = ta ? ta.value : '';
+      if (!raw.trim()) { alert('Вставьте текст анкеты'); return; }
+      const parsed = parseSurveySections(raw);
+      if (!parsed.length) {
+        alert('Не удалось найти вопросы. Убедитесь, что вопросы заканчиваются знаком «?», начинаются с номера или слова «Вопрос».');
+        return;
+      }
+      importParsed = parsed;
+      const badge = t => `<span style="background:#e8f0fe;color:#1967d2;padding:2px 8px;border-radius:12px;font-size:11px;white-space:nowrap">${t}</span>`;
+      document.getElementById('importPreview').innerHTML = parsed.map((s, i) => {
+        const qHtml = s.questions.map((q, qi) => {
+          let type = q.type === 'open' ? 'текстовый' : (q.type === 'semi' ? 'варианты + свой' : 'варианты');
+          if (q.multi) type += ', несколько';
+          const opts = q.options.length
+            ? `<div class="muted" style="font-size:12px;margin:2px 0 0 22px">Варианты: ${escapeHtml(q.options.join(' · '))}</div>`
+            : '';
+          return `<div style="padding:8px 0;border-bottom:1px solid #f1f3f4"><strong>${qi + 1}.</strong> ${escapeHtml(q.text)} ${badge(type)}${opts}</div>`;
+        }).join('');
+        return `<div class="survey-builder" style="margin-top:12px"><div style="font-weight:500;margin-bottom:6px">${parsed.length > 1 ? (i + 1) + '. ' : ''}${escapeHtml(s.title)}</div>${qHtml}</div>`;
+      }).join('');
+      const acts = document.getElementById('importActions');
+      acts.innerHTML = `
     <button onclick="confirmImport()">Создать ${parsed.length > 1 ? 'анкеты (' + parsed.length + ')' : 'анкету'}</button>
     <button class="secondary" onclick="closeImportModal()">Отмена</button>`;
-  acts.style.display = 'flex';
-}
+      acts.style.display = 'flex';
+    }
 
-function confirmImport() {
-  if (!importParsed || !importParsed.length) return;
-  const parsed = importParsed;
-  importParsed = null;
-  parsed.forEach(s => addSurveyBuilder({ title: s.title, questions: s.questions }));
-  closeImportModal();
-  switchTab('surveys');
-  refreshAll();
-}
+    function confirmImport() {
+      if (!importParsed || !importParsed.length) return;
+      const parsed = importParsed;
+      importParsed = null;
+      parsed.forEach(s => addSurveyBuilder({ title: s.title, questions: s.questions }));
+      closeImportModal();
+      switchTab('surveys');
+      refreshAll();
+    }
 
-// ================= ИНИЦИАЛИЗАЦИЯ =================
-const burgerBtn = document.getElementById('burgerBtn');
-const burgerMenu = document.getElementById('burgerMenu');
-if (burgerBtn) burgerBtn.onclick = (e) => { e.stopPropagation(); burgerMenu.classList.toggle('open'); };
-document.addEventListener('click', (e) => {
-  if (burgerMenu && !burgerMenu.contains(e.target) && e.target !== burgerBtn) burgerMenu.classList.remove('open');
-});
-document.querySelectorAll('.menu button').forEach(b => {
-  b.onclick = () => {
-    if (b.dataset.tab) switchTab(b.dataset.tab);
-    if (burgerMenu) burgerMenu.classList.remove('open');
-  };
-});
+    // ================= ИНИЦИАЛИЗАЦИЯ =================
+    const burgerBtn = document.getElementById('burgerBtn');
+    const burgerMenu = document.getElementById('burgerMenu');
+    if (burgerBtn) burgerBtn.onclick = (e) => { e.stopPropagation(); burgerMenu.classList.toggle('open'); };
+    document.addEventListener('click', (e) => {
+      if (burgerMenu && !burgerMenu.contains(e.target) && e.target !== burgerBtn) burgerMenu.classList.remove('open');
+    });
+    document.querySelectorAll('.menu button').forEach(b => {
+      b.onclick = () => {
+        if (b.dataset.tab) switchTab(b.dataset.tab);
+        if (burgerMenu) burgerMenu.classList.remove('open');
+      };
+    });
 
-function syncFromStorage() { refreshAll(); }
-window.addEventListener('storage', (e) => { if (e.key === DATA_KEY || e.key === LEGACY_DATA_KEY) syncFromStorage(); });
-if (channel) channel.onmessage = (e) => { if (e.data && e.data.type === 'update') syncFromStorage(); };
+    function syncFromStorage() { refreshAll(); }
+    window.addEventListener('storage', (e) => { if (e.key === DATA_KEY) syncFromStorage(); });
+    if (channel) channel.onmessage = (e) => { if (e.data && e.data.type === 'update') syncFromStorage(); };
 
-getCurrentUser();
-addSurveyBuilder();
-refreshAll();
-
-// Миграция: перенос старых данных и аватаров в IndexedDB (автоматически при первом запуске)
-(async () => {
-  try {
-    migrateLegacyToV8();
-    await migrateAvatars();
-    await loadAvatarCache();
+    getCurrentUser();
+    addSurveyBuilder();
     refreshAll();
-  } catch (e) {
-    console.error('Ошибка миграции', e);
-    refreshAll();
-  }
-})();
-</script>
+
+    (async () => {
+      try {
+        migrateOldData();
+        await migrateAvatars();
+        await loadAvatarCache();
+        refreshAll();
+      } catch (e) {
+        console.error('Ошибка миграции', e);
+        refreshAll();
+      }
+    })();
+  </script>
 </body>
+
 </html>
