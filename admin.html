@@ -561,7 +561,9 @@ function saveData(d) {
   try {
     localStorage.setItem(DATA_KEY, JSON.stringify(d));
     if (channel) { try { channel.postMessage({ type: 'update', at: Date.now() }); } catch (e) {} }
-  } catch (e) {}
+  } catch (e) {
+    alert('Не удалось сохранить данные — переполнено локальное хранилище. Удалите старые ответы или ботов с тяжёлыми фото. (' + e.message + ')');
+  }
 }
 
 function getCurrentUser() {
@@ -626,6 +628,11 @@ function generateAnswers(survey, bot) {
     }
   });
   return answers;
+}
+
+function botAvatar(data, botId) {
+  const b = data.bots.find(x => x.id === botId);
+  return (b && b.avatar) || DEFAULT_AVATAR;
 }
 
 function updateStats() {
@@ -867,11 +874,29 @@ function handleBotAvatar(e) {
   if (file.size > 2 * 1024 * 1024) { alert('Макс 2 МБ'); return; }
   const reader = new FileReader();
   reader.onload = (ev) => {
-    pendingBotAvatar = ev.target.result;
-    const img = document.getElementById('botAvatarPreview');
-    const ph = document.getElementById('botAvatarPlaceholder');
-    if (img) { img.src = pendingBotAvatar; img.style.display = 'block'; }
-    if (ph) ph.style.display = 'none';
+    const img = new Image();
+    img.onload = () => {
+      const size = 128;
+      const canvas = document.createElement('canvas');
+      canvas.width = size; canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const scale = Math.max(size / img.width, size / img.height);
+      const w = img.width * scale, h = img.height * scale;
+      ctx.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+      pendingBotAvatar = canvas.toDataURL('image/jpeg', 0.85);
+      const prev = document.getElementById('botAvatarPreview');
+      const ph = document.getElementById('botAvatarPlaceholder');
+      if (prev) { prev.src = pendingBotAvatar; prev.style.display = 'block'; }
+      if (ph) ph.style.display = 'none';
+    };
+    img.onerror = () => {
+      pendingBotAvatar = ev.target.result;
+      const prev = document.getElementById('botAvatarPreview');
+      if (prev) { prev.src = pendingBotAvatar; prev.style.display = 'block'; }
+      const ph = document.getElementById('botAvatarPlaceholder');
+      if (ph) ph.style.display = 'none';
+    };
+    img.src = ev.target.result;
   };
   reader.readAsDataURL(file);
 }
@@ -985,7 +1010,6 @@ function runAllBotsMine() {
         surveyId: survey.id,
         botId: bot.id,
         botName: bot.name,
-        avatar: bot.avatar || '',
         source: 'bot',
         answers: generateAnswers(survey, bot),
         createdAt: Date.now()
@@ -1012,7 +1036,6 @@ function sendSelectedBotsToSurvey() {
       surveyId: survey.id,
       botId: bot.id,
       botName: bot.name,
-      avatar: bot.avatar || '',
       source: 'bot',
       answers: generateAnswers(survey, bot),
       createdAt: Date.now()
@@ -1064,7 +1087,7 @@ function renderResponsesEdit() {
   responses.slice().reverse().forEach(r => {
     const card = document.createElement('div');
     card.className = 'answer-card';
-    const src = r.avatar || DEFAULT_AVATAR;
+    const src = botAvatar(data, r.botId);
     const date = new Date(r.createdAt);
     const dateStr = date.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' ' + date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
     card.innerHTML = `
@@ -1282,7 +1305,7 @@ function renderResults() {
     responses.slice().reverse().forEach(r => {
       const row = document.createElement('div');
       row.className = 'answer-row';
-      const src = r.avatar || DEFAULT_AVATAR;
+      const src = botAvatar(data, r.botId);
       row.innerHTML = `
         <div class="avatar" style="width:28px;height:28px"><img src="${src}" alt=""></div>
         <div class="answer-content">
@@ -1350,7 +1373,6 @@ function importSplitOptions(s) {
 }
 
 function importExtractInline(cur) {
-  // 1) «Варианты: а, б, в» в конце строки вопроса
   let m = cur.text.match(/(?:варианты(?:\s+ответов)?|ответы)\s*[—–:-]\s*(.+)$/i);
   if (m) {
     const opts = importSplitOptions(m[1]);
@@ -1360,7 +1382,6 @@ function importExtractInline(cur) {
       return;
     }
   }
-  // 2) Скобки в конце: «Ваш пол? (мужской, женский)»
   m = cur.text.match(/\(([^()]{2,120})\)\s*$/);
   if (m) {
     const parts = importSplitOptions(m[1]);
@@ -1370,7 +1391,6 @@ function importExtractInline(cur) {
       return;
     }
   }
-  // 3) Хвост после двоеточия с разделителями: «ОС: Windows / Mac»
   const ci = cur.text.lastIndexOf(':');
   if (ci > 2) {
     const tail = cur.text.slice(ci + 1);
@@ -1383,7 +1403,6 @@ function importExtractInline(cur) {
       }
     }
   }
-  // 4) Перечисление через слэш: «да/нет/не знаю»
   m = cur.text.match(/([\wа-яё]+(?:\s+[\wа-яё]+)?(?:\s*\/\s*[\wа-яё]+(?:\s+[\wа-яё]+)?)+)\s*$/i);
   if (m) {
     const parts = importSplitOptions(m[1]);
@@ -1433,7 +1452,6 @@ function importParseLines(lines) {
     const text = line.replace(/^\[\s*[xхv]?\s*\]\s*/i, '').trim();
     if (!text) continue;
 
-    // «Варианты: ...» отдельной строкой
     const vm = text.match(/^(?:варианты(?:\s+ответов)?|ответы)\s*[—–:-]\s*(.+)$/i);
     if (vm && cur) {
       cur.options.push(...importSplitOptions(vm[1]));
@@ -1444,7 +1462,6 @@ function importParseLines(lines) {
     if (nm) {
       const rest = nm[2].trim();
       if (!cur && !rest.endsWith('?') && questions.length && rest.length <= 40) {
-        // нумерованный список без открытого вопроса — это варианты предыдущего
         questions[questions.length - 1].options.push(rest);
         continue;
       }
@@ -1462,7 +1479,6 @@ function importParseLines(lines) {
       continue;
     }
 
-    // «Вопрос: ...» или «Вопрос 3. ...»
     const wm = text.match(/^вопрос\s*\d*\s*[:.]\s*(.+)$/i);
     if (wm) {
       flush();
