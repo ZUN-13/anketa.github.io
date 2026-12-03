@@ -1,512 +1,372 @@
 <!DOCTYPE html>
 <html lang="ru">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Анкетирование</title>
   <style>
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    body {
-      margin: 0;
-      font-family: Roboto, Arial, sans-serif;
-      background: #f1f3f4;
-      color: #202124;
-      min-height: 100vh;
-      font-size: 14px;
-    }
-
-    header {
-      background: #fff;
-      border-bottom: 1px solid #dadce0;
-      padding: 12px 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      position: sticky;
-      top: 0;
-      z-index: 50;
-    }
-
-    header h1 {
-      margin: 0;
-      font-size: 18px;
-      font-weight: 500;
-      color: #202124;
-    }
-
-    .container {
-      max-width: 760px;
-      margin: 0 auto;
-      padding: 20px 16px;
-    }
-
-    .card {
-      background: #fff;
-      border-radius: 8px;
-      padding: 20px;
-      margin-bottom: 16px;
-      border: 1px solid #dadce0;
-    }
-
-    .card h2 {
-      margin: 0 0 16px;
-      font-size: 18px;
-      font-weight: 500;
-      color: #202124;
-    }
-
-    input,
-    select,
-    button,
-    textarea {
-      font-family: inherit;
-      font-size: 14px;
-      padding: 10px 12px;
-      border-radius: 4px;
-      border: 1px solid #dadce0;
-      outline: none;
-      background: #fff;
-      color: #202124;
-      width: 100%;
-      margin-bottom: 12px;
-    }
-
-    input:focus,
-    select:focus,
-    textarea:focus {
-      border-color: #1a73e8;
-      box-shadow: 0 0 0 1px #1a73e8;
-    }
-
-    button {
-      background: #1a73e8;
-      color: #fff;
-      border: none;
-      cursor: pointer;
-      font-weight: 500;
-      width: auto;
-      padding: 10px 24px;
-      border-radius: 4px;
-      margin-bottom: 0;
-    }
-
-    button:hover {
-      background: #1557b0;
-    }
-
-    .question-block {
-      border: 1px solid #dadce0;
-      border-radius: 8px;
-      padding: 16px;
-      margin-bottom: 12px;
-      background: #fff;
-    }
-
-    .question-block .q-title {
-      font-weight: 500;
-      margin-bottom: 10px;
-      font-size: 15px;
-    }
-
-    .question-block label {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 8px 0;
-      font-size: 14px;
-      cursor: pointer;
-    }
-
-    .question-block input[type="radio"],
-    .question-block input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
-      accent-color: #1a73e8;
-      margin: 0;
-      flex-shrink: 0;
-    }
-
-    .muted {
-      color: #5f6368;
-      font-size: 12px;
-    }
-
-    .success {
-      background: #e6f4ea;
-      color: #137333;
-      padding: 16px;
-      border-radius: 8px;
-      text-align: center;
-      font-weight: 500;
-    }
-
-    .empty {
-      text-align: center;
-      padding: 40px 16px;
-      color: #5f6368;
-    }
-
-    .empty h3 {
-      margin: 0 0 4px;
-      font-weight: 500;
-      color: #202124;
-    }
-
-    .banner {
-      background: #fef7e0;
-      color: #b06000;
-      border: 1px solid #fce8b2;
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 13px;
-      margin-bottom: 12px;
-      display: none;
-    }
-
-    .banner.show {
-      display: block;
-    }
-
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: Roboto, Arial, sans-serif; background: #f1f3f4; color: #202124; min-height: 100vh; font-size: 14px; }
+    header { background: #fff; border-bottom: 1px solid #dadce0; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; gap: 8px; position: sticky; top: 0; z-index: 50; }
+    header h1 { margin: 0; font-size: 18px; font-weight: 500; color: #202124; }
+    .container { max-width: 760px; margin: 0 auto; padding: 20px 16px; }
+    .card { background: #fff; border-radius: 8px; padding: 20px; margin-bottom: 16px; border: 1px solid #dadce0; }
+    .card h2 { margin: 0 0 16px; font-size: 18px; font-weight: 500; color: #202124; }
+    input, select, button, textarea { font-family: inherit; font-size: 14px; padding: 10px 12px; border-radius: 4px; border: 1px solid #dadce0; outline: none; background: #fff; color: #202124; width: 100%; margin-bottom: 12px; }
+    input:focus, select:focus, textarea:focus { border-color: #1a73e8; box-shadow: 0 0 0 1px #1a73e8; }
+    button { background: #1a73e8; color: #fff; border: none; cursor: pointer; font-weight: 500; width: auto; padding: 10px 24px; border-radius: 4px; margin-bottom: 0; }
+    button:hover { background: #1557b0; }
+    .question-block { border: 1px solid #dadce0; border-radius: 8px; padding: 16px; margin-bottom: 12px; background: #fff; }
+    .question-block .q-title { font-weight: 500; margin-bottom: 10px; font-size: 15px; }
+    .question-block label { display: flex; align-items: center; gap: 8px; padding: 8px 0; font-size: 14px; cursor: pointer; }
+    .question-block input[type="radio"], .question-block input[type="checkbox"] { width: 18px; height: 18px; accent-color: #1a73e8; margin: 0; flex-shrink: 0; }
+    .muted { color: #5f6368; font-size: 12px; }
+    .success { background: #e6f4ea; color: #137333; padding: 16px; border-radius: 8px; text-align: center; font-weight: 500; }
+    .empty { text-align: center; padding: 40px 16px; color: #5f6368; }
+    .empty h3 { margin: 0 0 4px; font-weight: 500; color: #202124; }
+    .banner { background: #fef7e0; color: #b06000; border: 1px solid #fce8b2; border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 12px; display: none; }
+    .banner.show { display: block; }
     @media (max-width: 600px) {
-      header {
-        padding: 10px 16px;
-      }
-
-      header h1 {
-        font-size: 16px;
-      }
-
-      .container {
-        padding: 12px;
-      }
-
-      .card {
-        padding: 16px;
-      }
-
-      input,
-      select,
-      button {
-        font-size: 16px;
-      }
+      header { padding: 10px 16px; }
+      header h1 { font-size: 16px; }
+      .container { padding: 12px; }
+      .card { padding: 16px; }
+      input, select, button { font-size: 16px; }
     }
   </style>
 </head>
-
 <body>
-  <header>
-    <h1>Анкетирование</h1>
-  </header>
-  <div class="container">
-    <div id="updateBanner" class="banner">Анкета обновлена. Загружена актуальная версия.</div>
-    <div class="card">
-      <div id="surveyPickRow" style="display:none;margin-bottom:16px">
-        <select id="surveyPick"></select>
-      </div>
-      <div id="publicForm"></div>
+<header>
+  <h1>Анкетирование</h1>
+</header>
+<div class="container">
+  <div id="updateBanner" class="banner">Анкета обновлена. Загружена актуальная версия.</div>
+  <div class="card">
+    <div id="surveyPickRow" style="display:none;margin-bottom:16px">
+      <select id="surveyPick"></select>
     </div>
+    <div id="publicForm"><p class="muted">Загрузка базы данных...</p></div>
   </div>
+</div>
 
-  <script>
-    // Ключи единые с admin.html — обе страницы видят одни и те же данные
-    const DATA_KEY = 'survey_app_v9';
-    const CHANNEL_NAME = 'survey_updates_v9';
+<script>
+  const DB_NAME = 'SurveyAppDB';
+  const DB_VERSION = 1;
+  const STORE_NAME = 'appState';
+  const CHANNEL_NAME = 'survey_updates_v9';
 
-    let currentSurveyId = '';
-    let lastSignature = '';
-    let channel = null;
+  let db = null;
+  let channel = null;
+  try { channel = new BroadcastChannel(CHANNEL_NAME); } catch (e) { }
 
-    function uid() { return Math.random().toString(36).slice(2, 10); }
-
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    }
-
-    function loadData() {
-      try {
-        const raw = localStorage.getItem(DATA_KEY);
-        if (raw) {
-          const d = JSON.parse(raw);
-          return {
-            users: Array.isArray(d.users) ? d.users : [],
-            surveys: Array.isArray(d.surveys) ? d.surveys : [],
-            bots: Array.isArray(d.bots) ? d.bots : [],
-            responses: Array.isArray(d.responses) ? d.responses : []
-          };
+  function initDB() {
+    return new Promise((resolve, reject) => {
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+      request.onupgradeneeded = (e) => {
+        const database = e.target.result;
+        if (!database.objectStoreNames.contains(STORE_NAME)) {
+          database.createObjectStore(STORE_NAME);
         }
-      } catch (e) { }
-      return { users: [], surveys: [], bots: [], responses: [] };
-    }
+      };
+      request.onsuccess = (e) => { db = e.target.result; resolve(db); };
+      request.onerror = (e) => reject(e.target.error);
+    });
+  }
 
-    function saveData(d) {
-      // аватаров в ответах нет — вес небольшой; при ошибке просто молча пропускаем
-      try { localStorage.setItem(DATA_KEY, JSON.stringify(d)); } catch (e) { }
-    }
+  function dbGet() {
+    return new Promise((resolve) => {
+      if (!db) return resolve({ users: [], surveys: [], bots: [], responses: [] });
+      const tx = db.transaction(STORE_NAME, 'readonly');
+      const store = tx.objectStore(STORE_NAME);
+      const request = store.get('data');
+      request.onsuccess = () => {
+        const d = request.result || {};
+        resolve({
+          users: Array.isArray(d.users) ? d.users : [],
+          surveys: Array.isArray(d.surveys) ? d.surveys : [],
+          bots: Array.isArray(d.bots) ? d.bots : [],
+          responses: Array.isArray(d.responses) ? d.responses : []
+        });
+      };
+      request.onerror = () => resolve({ users: [], surveys: [], bots: [], responses: [] });
+    });
+  }
 
-    function notifyChange() {
-      if (channel) { try { channel.postMessage({ type: 'update', at: Date.now() }); } catch (e) { } }
-    }
+  function dbPut(data) {
+    return new Promise((resolve) => {
+      if (!db) return resolve();
+      const tx = db.transaction(STORE_NAME, 'readwrite');
+      const store = tx.objectStore(STORE_NAME);
+      store.put(data, 'data');
+      tx.oncomplete = () => {
+        if (channel) { try { channel.postMessage({ type: 'update', at: Date.now() }); } catch (e) { } }
+        resolve();
+      };
+      tx.onerror = () => resolve();
+    });
+  }
 
-    function getParam(name) {
-      try { return new URL(window.location.href).searchParams.get(name); } catch (e) { return null; }
-    }
+  let currentSurveyId = '';
+  let lastSignature = '';
+  let lastDataJson = '';
 
-    function getInitialSurveyId(surveys) {
-      const urlId = getParam('survey');
-      if (urlId && surveys.some(s => s.id === urlId)) return urlId;
-      return surveys[0] ? surveys[0].id : '';
-    }
+  function uid() { return Math.random().toString(36).slice(2, 10); }
+  function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
 
-    function signatureOf(surveys, users) {
-      return JSON.stringify({
-        s: surveys.map(s => ({ id: s.id, title: s.title, ownerId: s.ownerId, questions: s.questions.map(q => ({ id: q.id, text: q.text, type: q.type, multi: q.multi, options: q.options })) })),
-        u: users.map(u => ({ id: u.id, banned: !!u.banned }))
-      });
-    }
+  function getParam(name) {
+    try { return new URL(window.location.href).searchParams.get(name); } catch (e) { return null; }
+  }
 
-    function isFormDirty(survey) {
-      if (!survey) return false;
-      let dirty = false;
-      survey.questions.forEach(q => {
-        if (q.type === 'open') {
-          const el = document.querySelector(`input[data-qid="${q.id}"][data-type="open"]`);
-          if (el && el.value.trim()) dirty = true;
-        } else if (q.type === 'semi') {
-          const own = document.querySelector(`input[data-qid="${q.id}"][data-type="semi-own"]`);
-          if (own && own.value.trim()) dirty = true;
-          if (document.querySelector(`input[data-qid="${q.id}"][data-type="semi-multi"]:checked`)) dirty = true;
-          if (document.querySelector(`input[data-qid="${q.id}"][data-type="semi-single"]:checked`)) dirty = true;
-        } else {
-          if (document.querySelector(`input[data-qid="${q.id}"][data-type="closed-multi"]:checked`)) dirty = true;
-          if (document.querySelector(`input[data-qid="${q.id}"][data-type="closed-single"]:checked`)) dirty = true;
-        }
-      });
-      const nameEl = document.getElementById('respName');
-      if (nameEl && nameEl.value.trim()) dirty = true;
-      return dirty;
-    }
+  function getInitialSurveyId(surveys) {
+    const urlId = getParam('survey');
+    if (urlId && surveys.some(s => s.id === urlId)) return urlId;
+    return surveys[0] ? surveys[0].id : '';
+  }
 
-    function showBanner(text) {
-      const b = document.getElementById('updateBanner');
-      if (!b) return;
-      b.textContent = text;
-      b.classList.add('show');
-      setTimeout(() => b.classList.remove('show'), 5000);
-    }
+  function signatureOf(surveys, users) {
+    return JSON.stringify({
+      s: surveys.map(s => ({ id: s.id, title: s.title, ownerId: s.ownerId, questions: s.questions.map(q => ({ id: q.id, text: q.text, type: q.type, multi: q.multi, options: q.options })) })),
+      u: users.map(u => ({ id: u.id, banned: !!u.banned }))
+    });
+  }
 
-    function renderEmpty() {
-      const box = document.getElementById('publicForm');
-      const pickRow = document.getElementById('surveyPickRow');
-      if (pickRow) pickRow.style.display = 'none';
-      if (box) box.innerHTML = `
+  function isFormDirty(survey) {
+    if (!survey) return false;
+    let dirty = false;
+    survey.questions.forEach(q => {
+      if (q.type === 'open') {
+        const el = document.querySelector(`input[data-qid="${q.id}"][data-type="open"]`);
+        if (el && el.value.trim()) dirty = true;
+      } else if (q.type === 'semi') {
+        const own = document.querySelector(`input[data-qid="${q.id}"][data-type="semi-own"]`);
+        if (own && own.value.trim()) dirty = true;
+        if (document.querySelector(`input[data-qid="${q.id}"][data-type="semi-multi"]:checked`)) dirty = true;
+        if (document.querySelector(`input[data-qid="${q.id}"][data-type="semi-single"]:checked`)) dirty = true;
+      } else {
+        if (document.querySelector(`input[data-qid="${q.id}"][data-type="closed-multi"]:checked`)) dirty = true;
+        if (document.querySelector(`input[data-qid="${q.id}"][data-type="closed-single"]:checked`)) dirty = true;
+      }
+    });
+    const nameEl = document.getElementById('respName');
+    if (nameEl && nameEl.value.trim()) dirty = true;
+    return dirty;
+  }
+
+  function showBanner(text) {
+    const b = document.getElementById('updateBanner');
+    if (!b) return;
+    b.textContent = text;
+    b.classList.add('show');
+    setTimeout(() => b.classList.remove('show'), 5000);
+  }
+
+  function renderEmpty() {
+    const box = document.getElementById('publicForm');
+    const pickRow = document.getElementById('surveyPickRow');
+    if (pickRow) pickRow.style.display = 'none';
+    if (box) box.innerHTML = `
     <div class="empty">
       <h3>Пока нет доступных анкет</h3>
       <p class="muted">Создайте анкету в админ-панели — она появится здесь автоматически.</p>
     </div>`;
+  }
+
+  async function renderPublic(force) {
+    force = !!force;
+    const data = await dbGet();
+    const box = document.getElementById('publicForm');
+    const pickRow = document.getElementById('surveyPickRow');
+    const pick = document.getElementById('surveyPick');
+    if (!box) return;
+
+    const bannedIds = new Set(data.users.filter(u => u.banned).map(u => u.id));
+    const visibleSurveys = data.surveys.filter(s => !bannedIds.has(s.ownerId));
+
+    if (!visibleSurveys.length) {
+      renderEmpty();
+      lastSignature = '';
+      return;
     }
 
-    function renderPublic(force) {
-      force = !!force;
-      const data = loadData();
-      const box = document.getElementById('publicForm');
-      const pickRow = document.getElementById('surveyPickRow');
-      const pick = document.getElementById('surveyPick');
-      if (!box) return;
+    if (!currentSurveyId || !visibleSurveys.some(s => s.id === currentSurveyId)) {
+      currentSurveyId = getInitialSurveyId(visibleSurveys);
+    }
 
-      const bannedIds = new Set(data.users.filter(u => u.banned).map(u => u.id));
-      const visibleSurveys = data.surveys.filter(s => !bannedIds.has(s.ownerId));
+    const newSig = signatureOf(visibleSurveys, data.users);
+    if (!force && newSig === lastSignature && box.querySelector('#publicQuestions')) return;
+    lastSignature = newSig;
 
-      if (!visibleSurveys.length) {
-        renderEmpty();
-        lastSignature = '';
-        return;
-      }
+    if (visibleSurveys.length > 1) {
+      pickRow.style.display = 'block';
+      pick.innerHTML = visibleSurveys.map(s =>
+        `<option value="${s.id}" ${s.id === currentSurveyId ? 'selected' : ''}>${escapeHtml(s.title)}</option>`
+      ).join('');
+      pick.onchange = () => {
+        currentSurveyId = pick.value;
+        renderPublic(true);
+      };
+    } else {
+      pickRow.style.display = 'none';
+    }
 
-      if (!currentSurveyId || !visibleSurveys.some(s => s.id === currentSurveyId)) {
-        currentSurveyId = getInitialSurveyId(visibleSurveys);
-      }
+    const survey = visibleSurveys.find(s => s.id === currentSurveyId);
+    if (!survey) { renderEmpty(); return; }
 
-      const newSig = signatureOf(visibleSurveys, data.users);
-      if (!force && newSig === lastSignature && box.querySelector('#publicQuestions')) return;
-      lastSignature = newSig;
+    const dirty = isFormDirty(survey);
+    if (dirty && !force) {
+      showBanner('Анкета была изменена. Обновите страницу, чтобы увидеть новую версию.');
+      return;
+    }
 
-      if (visibleSurveys.length > 1) {
-        pickRow.style.display = 'block';
-        pick.innerHTML = visibleSurveys.map(s =>
-          `<option value="${s.id}" ${s.id === currentSurveyId ? 'selected' : ''}>${escapeHtml(s.title)}</option>`
-        ).join('');
-        pick.onchange = () => {
-          currentSurveyId = pick.value;
-          renderPublic(true);
-        };
-      } else {
-        pickRow.style.display = 'none';
-      }
-
-      const survey = visibleSurveys.find(s => s.id === currentSurveyId);
-      if (!survey) { renderEmpty(); return; }
-
-      const dirty = isFormDirty(survey);
-      if (dirty && !force) {
-        showBanner('Анкета была изменена. Обновите страницу, чтобы увидеть новую версию.');
-        return;
-      }
-
-      box.innerHTML = `<h2>${escapeHtml(survey.title)}</h2>
+    box.innerHTML = `<h2>${escapeHtml(survey.title)}</h2>
     <input type="text" id="respName" placeholder="Ваше имя (необязательно)">
     <div id="publicQuestions"></div>
     <button id="publicSubmit">Отправить</button>
     <div id="publicMsg"></div>`;
 
-      const qBox = document.getElementById('publicQuestions');
-      survey.questions.forEach((q, idx) => {
-        const block = document.createElement('div');
-        block.className = 'question-block';
-        let inner = `<div class="q-title">${idx + 1}. ${escapeHtml(q.text)}</div>`;
-        const options = (q.options || []).filter(Boolean);
-        if (q.type === 'open' || options.length < 2) {
-          // текстовый вопрос или битый вопрос без вариантов — показываем поле ввода
-          inner += `<input type="text" data-qid="${q.id}" data-type="open" placeholder="Ваш ответ" style="margin-bottom:0">`;
-        } else if (q.type === 'semi') {
-          if (q.multi) {
-            options.forEach(o => {
-              inner += `<label><input type="checkbox" value="${escapeHtml(o)}" data-qid="${q.id}" data-type="semi-multi"> ${escapeHtml(o)}</label>`;
-            });
-          } else {
-            options.forEach(o => {
-              inner += `<label><input type="radio" name="q_${q.id}" value="${escapeHtml(o)}" data-qid="${q.id}" data-type="semi-single"> ${escapeHtml(o)}</label>`;
-            });
-          }
-          inner += `<input type="text" data-qid="${q.id}" data-type="semi-own" placeholder="Свой вариант" style="margin-top:8px;margin-bottom:0">`;
+    const qBox = document.getElementById('publicQuestions');
+    survey.questions.forEach((q, idx) => {
+      const block = document.createElement('div');
+      block.className = 'question-block';
+      let inner = `<div class="q-title">${idx + 1}. ${escapeHtml(q.text)}</div>`;
+      const options = (q.options || []).filter(Boolean);
+      if (q.type === 'open' || options.length < 2) {
+        inner += `<input type="text" data-qid="${q.id}" data-type="open" placeholder="Ваш ответ" style="margin-bottom:0">`;
+      } else if (q.type === 'semi') {
+        if (q.multi) {
+          options.forEach(o => {
+            inner += `<label><input type="checkbox" value="${escapeHtml(o)}" data-qid="${q.id}" data-type="semi-multi"> ${escapeHtml(o)}</label>`;
+          });
         } else {
-          if (q.multi) {
-            options.forEach(o => {
-              inner += `<label><input type="checkbox" value="${escapeHtml(o)}" data-qid="${q.id}" data-type="closed-multi"> ${escapeHtml(o)}</label>`;
-            });
-          } else {
-            options.forEach(o => {
-              inner += `<label><input type="radio" name="q_${q.id}" value="${escapeHtml(o)}" data-qid="${q.id}" data-type="closed-single"> ${escapeHtml(o)}</label>`;
-            });
-          }
+          options.forEach(o => {
+            inner += `<label><input type="radio" name="q_${q.id}" value="${escapeHtml(o)}" data-qid="${q.id}" data-type="semi-single"> ${escapeHtml(o)}</label>`;
+          });
         }
-        block.innerHTML = inner;
-        qBox.appendChild(block);
-      });
-
-      document.getElementById('publicSubmit').onclick = () => submitPublic(survey);
-    }
-
-    function submitPublic(survey) {
-      const data = loadData();
-      const liveSurvey = data.surveys.find(s => s.id === survey.id);
-      if (!liveSurvey) {
-        alert('Анкета была удалена.');
-        currentSurveyId = '';
-        renderPublic(true);
-        return;
-      }
-      const owner = data.users.find(u => u.id === liveSurvey.ownerId);
-      if (owner && owner.banned) {
-        alert('Автор анкеты заблокирован. Анкета недоступна.');
-        renderPublic(true);
-        return;
-      }
-      if (JSON.stringify(liveSurvey.questions) !== JSON.stringify(survey.questions)) {
-        alert('Анкета была изменена. Заполните заново.');
-        renderPublic(true);
-        return;
-      }
-
-      const nameEl = document.getElementById('respName');
-      const name = (nameEl && nameEl.value || '').trim() || 'Аноним';
-      const answers = {};
-      let ok = true;
-
-      survey.questions.forEach(q => {
-        const options = (q.options || []).filter(Boolean);
-        if (q.type === 'open' || options.length < 2) {
-          const el = document.querySelector(`input[data-qid="${q.id}"][data-type="open"]`);
-          const v = el ? el.value.trim() : '';
-          if (!v) ok = false;
-          answers[q.id] = v;
-        } else if (q.type === 'semi') {
-          const own = document.querySelector(`input[data-qid="${q.id}"][data-type="semi-own"]`);
-          const ownVal = own ? own.value.trim() : '';
-          if (q.multi) {
-            const els = document.querySelectorAll(`input[data-qid="${q.id}"][data-type="semi-multi"]:checked`);
-            const arr = Array.from(els).map(e => e.value);
-            if (ownVal) arr.push(ownVal);
-            if (!arr.length) ok = false;
-            answers[q.id] = arr;
-          } else {
-            const el = document.querySelector(`input[data-qid="${q.id}"][data-type="semi-single"]:checked`);
-            answers[q.id] = ownVal || (el ? el.value : '');
-            if (!answers[q.id]) ok = false;
-          }
+        inner += `<input type="text" data-qid="${q.id}" data-type="semi-own" placeholder="Свой вариант" style="margin-top:8px;margin-bottom:0">`;
+      } else {
+        if (q.multi) {
+          options.forEach(o => {
+            inner += `<label><input type="checkbox" value="${escapeHtml(o)}" data-qid="${q.id}" data-type="closed-multi"> ${escapeHtml(o)}</label>`;
+          });
         } else {
-          if (q.multi) {
-            const els = document.querySelectorAll(`input[data-qid="${q.id}"][data-type="closed-multi"]:checked`);
-            const arr = Array.from(els).map(e => e.value);
-            if (!arr.length) ok = false;
-            answers[q.id] = arr;
-          } else {
-            const el = document.querySelector(`input[data-qid="${q.id}"][data-type="closed-single"]:checked`);
-            if (!el) ok = false;
-            answers[q.id] = el ? el.value : '';
-          }
+          options.forEach(o => {
+            inner += `<label><input type="radio" name="q_${q.id}" value="${escapeHtml(o)}" data-qid="${q.id}" data-type="closed-single"> ${escapeHtml(o)}</label>`;
+          });
         }
-      });
-
-      const msg = document.getElementById('publicMsg');
-      if (!ok) {
-        msg.innerHTML = '<p style="color:#c5221f;margin-top:12px;font-size:13px">Ответьте на все вопросы.</p>';
-        return;
       }
+      block.innerHTML = inner;
+      qBox.appendChild(block);
+    });
 
-      data.responses.push({
-        id: uid(),
-        surveyId: survey.id,
-        botId: 'public_' + uid(),
-        botName: name,
-        source: 'public',
-        answers,
-        createdAt: Date.now()
-      });
-      saveData(data);
-      notifyChange();
+    document.getElementById('publicSubmit').onclick = () => submitPublic(survey);
+  }
 
-      document.getElementById('publicQuestions').innerHTML = '';
-      document.getElementById('publicSubmit').style.display = 'none';
-      if (nameEl) nameEl.style.display = 'none';
-      msg.innerHTML = '<div class="success" style="margin-top:12px">Спасибо! Ваши ответы сохранены.</div>';
+  async function submitPublic(survey) {
+    const data = await dbGet();
+    const liveSurvey = data.surveys.find(s => s.id === survey.id);
+    if (!liveSurvey) {
+      alert('Анкета была удалена.');
+      currentSurveyId = '';
+      renderPublic(true);
+      return;
+    }
+    const owner = data.users.find(u => u.id === liveSurvey.ownerId);
+    if (owner && owner.banned) {
+      alert('Автор анкеты заблокирован. Анкета недоступна.');
+      renderPublic(true);
+      return;
+    }
+    if (JSON.stringify(liveSurvey.questions) !== JSON.stringify(survey.questions)) {
+      alert('Анкета была изменена. Заполните заново.');
+      renderPublic(true);
+      return;
     }
 
-    function syncFromStorage() {
-      const data = loadData();
-      const bannedIds = new Set(data.users.filter(u => u.banned).map(u => u.id));
-      const visible = data.surveys.filter(s => !bannedIds.has(s.ownerId));
-      const newSig = signatureOf(visible, data.users);
-      if (newSig !== lastSignature) {
-        const had = !!lastSignature;
-        renderPublic();
-        if (had && newSig) showBanner('Анкета обновлена. Загружена актуальная версия.');
+    const nameEl = document.getElementById('respName');
+    const name = (nameEl && nameEl.value || '').trim() || 'Аноним';
+    const answers = {};
+    let ok = true;
+
+    survey.questions.forEach(q => {
+      if (q.type === 'open') {
+        const el = document.querySelector(`input[data-qid="${q.id}"][data-type="open"]`);
+        const v = el ? el.value.trim() : '';
+        if (!v) ok = false;
+        answers[q.id] = v;
+      } else if (q.type === 'semi') {
+        const own = document.querySelector(`input[data-qid="${q.id}"][data-type="semi-own"]`);
+        const ownVal = own ? own.value.trim() : '';
+        if (q.multi) {
+          const els = document.querySelectorAll(`input[data-qid="${q.id}"][data-type="semi-multi"]:checked`);
+          const arr = Array.from(els).map(e => e.value);
+          if (ownVal) arr.push(ownVal);
+          if (!arr.length) ok = false;
+          answers[q.id] = arr;
+        } else {
+          const el = document.querySelector(`input[data-qid="${q.id}"][data-type="semi-single"]:checked`);
+          answers[q.id] = ownVal || (el ? el.value : '');
+          if (!answers[q.id]) ok = false;
+        }
+      } else {
+        if (q.multi) {
+          const els = document.querySelectorAll(`input[data-qid="${q.id}"][data-type="closed-multi"]:checked`);
+          const arr = Array.from(els).map(e => e.value);
+          if (!arr.length) ok = false;
+          answers[q.id] = arr;
+        } else {
+          const el = document.querySelector(`input[data-qid="${q.id}"][data-type="closed-single"]:checked`);
+          if (!el) ok = false;
+          answers[q.id] = el ? el.value : '';
+        }
       }
+    });
+
+    const msg = document.getElementById('publicMsg');
+    if (!ok) {
+      msg.innerHTML = '<p style="color:#c5221f;margin-top:12px;font-size:13px">Ответьте на все вопросы.</p>';
+      return;
     }
 
-    try { channel = new BroadcastChannel(CHANNEL_NAME); } catch (e) { channel = null; }
-    if (channel) channel.onmessage = (e) => { if (e.data && e.data.type === 'update') syncFromStorage(); };
-    window.addEventListener('storage', (e) => { if (e.key === DATA_KEY) syncFromStorage(); });
-    setInterval(syncFromStorage, 1500);
-    window.addEventListener('focus', syncFromStorage);
+    data.responses.push({
+      id: uid(),
+      surveyId: survey.id,
+      botId: 'public_' + uid(),
+      botName: name,
+      avatar: '',
+      source: 'public',
+      answers,
+      createdAt: Date.now()
+    });
+    await dbPut(data);
 
-    renderPublic(true);
-  </script>
+    document.getElementById('publicQuestions').innerHTML = '';
+    document.getElementById('publicSubmit').style.display = 'none';
+    if (nameEl) nameEl.style.display = 'none';
+    msg.innerHTML = '<div class="success" style="margin-top:12px">Спасибо! Ваши ответы сохранены.</div>';
+  }
+
+  async function syncFromStorage() {
+    const data = await dbGet();
+    const json = JSON.stringify(data);
+    if (json === lastDataJson) return;
+    lastDataJson = json;
+    
+    const bannedIds = new Set(data.users.filter(u => u.banned).map(u => u.id));
+    const visible = data.surveys.filter(s => !bannedIds.has(s.ownerId));
+    const newSig = signatureOf(visible, data.users);
+    if (newSig !== lastSignature) {
+      const had = !!lastSignature;
+      await renderPublic();
+      if (had && newSig) showBanner('Анкета обновлена. Загружена актуальная версия.');
+    }
+  }
+
+  window.addEventListener('storage', () => syncFromStorage());
+  if (channel) channel.onmessage = (e) => { if (e.data && e.data.type === 'update') syncFromStorage(); };
+  setInterval(syncFromStorage, 2000);
+  window.addEventListener('focus', syncFromStorage);
+
+  initDB().then(() => renderPublic(true));
+</script>
 </body>
-
 </html>
